@@ -10,7 +10,6 @@
 
     <style>
         :root {
-            /* Identidade Visual Solicitada */
             --primary-navy: #05316e;
             --primary-navy-hover: #03214b;
             --accent-blue: #1A5EB7;
@@ -144,7 +143,7 @@
             </div>
             <div class="form-group" style="width: 140px;">
                 <label>Ano Exercício:</label>
-                <input type="number" id="anoReferencia" value="2024" onchange="carregarControleMensal()">
+                <input type="number" id="anoReferencia" value="2026" onchange="carregarControleMensal()">
             </div>
         </div>
 
@@ -188,27 +187,27 @@
 <div id="pdfArea" style="position: absolute; top: -10000px; left: -10000px; width: 1000px; background: white;"></div>
 
 <script>
-    // =========================================================================
-    // COLE AQUI A URL DO SEU WEB APP DO GOOGLE APPS SCRIPT
-    // =========================================================================
+    // URL DO SEU WEB APP CONFIGURADA
     const API_URL = "https://script.google.com/macros/s/AKfycbzgOfrxqE0jld2J26oDC4D14CSYMyzvUjQjvYsbp2MT7w7IolyGOF-W-0PpDy3fCGqN/exec"; 
 
     const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
     let db_prestadores = [];
     let db_controles = {};
     let dadosAlterados = false;
-    let autoSaveTimeout = null; // NOVA VARIÁVEL AQUI
+    let autoSaveTimeout = null;
 
-    // Função Genérica de Comunicação com a API
+    // Função Genérica de Comunicação com a API (Corrigida e Otimizada)
     async function fetchAPI(payload) {
-        if(!API_URL || API_URL === "https://script.google.com/macros/s/AKfycbzgOfrxqE0jld2J26oDC4D14CSYMyzvUjQjvYsbp2MT7w7IolyGOF-W-0PpDy3fCGqN/exec") {
-            alert("AVISO: Você precisa colar a URL do Web App no código HTML para o banco funcionar.");
+        if(!API_URL || API_URL.trim() === "") {
+            alert("AVISO: Defina a URL do Web App para o banco funcionar.");
             return null;
         }
         try {
             const response = await fetch(API_URL, {
                 method: 'POST',
-                body: JSON.stringify(payload)
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload),
+                redirect: 'follow'
             });
             return await response.json();
         } catch (error) {
@@ -345,7 +344,7 @@
                     <td><input type="number" step="0.01" style="width:100%" value="${linha.valor}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'valor', this.value)"></td>
                     <td><input type="date" class="date-empenho ${linha.solicitacaoData ? 'has-value' : ''}" style="width:100%" value="${linha.solicitacaoData}" onchange="tratarCorData(this); registrarAlteracao('${chaveControle}', ${i}, 'solicitacaoData', this.value)"></td>
                     <td><input type="number" style="width:100%" value="${linha.despesaNum}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'despesaNum', this.value)"></td>
-                    <td><input type="text" style="width:100%" value="${linha.empenhoTexto}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'empenhoTexto', this.value)" placeholder="2024/000649"></td>
+                    <td><input type="text" style="width:100%" value="${linha.empenhoTexto}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'empenhoTexto', this.value)" placeholder="2026/000649"></td>
                     <td><input type="date" style="width:100%" value="${linha.sefazData}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'sefazData', this.value)"></td>
                     <td><input type="date" style="width:100%" value="${linha.pagamentoData}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'pagamentoData', this.value)"></td>
                 </tr>
@@ -371,14 +370,12 @@
             atualizarTotais(db_controles[chave]);
         }
 
-        // Limpa o timer anterior se o usuário continuar digitando
         if (autoSaveTimeout) {
             clearTimeout(autoSaveTimeout);
         }
 
-        // Cria um novo timer: se o usuário ficar 2 segundos sem alterar nada, ele salva
         autoSaveTimeout = setTimeout(() => {
-            salvarTabelaNoBanco(true); // O 'true' avisa a função que é um salvamento automático silencioso
+            salvarTabelaNoBanco(true);
         }, 2000);
     }
 
@@ -388,7 +385,6 @@
         const chave = `${prestadorId}-${ano}`;
         const btn = document.getElementById('btnSalvarTabela');
 
-        // Se o clique for manual, mostramos a tela de bloqueio. Se for automático, apenas mudamos o botão.
         if (!isAutoSave) {
             document.getElementById('loader').style.display = 'flex';
         } else {
@@ -401,13 +397,11 @@
         if(res && res.status === 'success') {
             dadosAlterados = false;
             
-            // Feedback visual de sucesso
             btn.style.backgroundColor = '#059669'; // Verde
             btn.innerText = "✅ Salvo com sucesso";
             
-            // Retorna o botão ao estado neutro após 3 segundos
             setTimeout(() => {
-                if(!dadosAlterados) { // Só volta se o usuário não tiver começado a digitar de novo
+                if(!dadosAlterados) {
                     btn.style.backgroundColor = 'var(--accent-blue)';
                     btn.innerText = "☁️ Sincronizado";
                 }
@@ -436,7 +430,7 @@
         document.getElementById('totalDevidoTexto').innerText = formata(totalDevido);
     }
 
-    // --- RELATÓRIOS EXCEL E PDF PRO ---
+    // --- RELATÓRIOS EXCEL E PDF ---
     function exportarExcel() {
         const prestadorSelect = document.getElementById('selectPrestadorControl');
         const nomePrestador = prestadorSelect.options[prestadorSelect.selectedIndex].text;
@@ -458,7 +452,6 @@
         XLSX.writeFile(wb, `Controle_${nomePrestador}_${ano}.xlsx`);
     }
 
-    // Solução PRO para PDF Perfeito
     function exportarPDFHtml() {
         const prestadorSelect = document.getElementById('selectPrestadorControl');
         const nomePrestador = prestadorSelect.options[prestadorSelect.selectedIndex].text;
@@ -490,7 +483,6 @@
         });
 
         const pdfArea = document.getElementById('pdfArea');
-        // Renderizamos o conteúdo dentro do fluxo real da página (mas fora da tela) para evitar página em branco
         pdfArea.innerHTML = `
             <div id="pdfContent" style="padding: 40px; font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; background: white; width: 1000px;">
                 
@@ -550,12 +542,11 @@
             };
 
             html2pdf().set(opt).from(element).save().then(() => {
-                pdfArea.innerHTML = ''; // Limpa a div invisível após gerar
+                pdfArea.innerHTML = '';
                 document.getElementById('loader').style.display = 'none';
             });
-        }, 500); // Timeout para garantir que o DOM renderizou
+        }, 500);
     }
-
 </script>
 
 </body>
