@@ -197,6 +197,7 @@
     let db_prestadores = [];
     let db_controles = {};
     let dadosAlterados = false;
+    let autoSaveTimeout = null; // NOVA VARIÁVEL AQUI
 
     // Função Genérica de Comunicação com a API
     async function fetchAPI(payload) {
@@ -361,30 +362,66 @@
     function registrarAlteracao(chave, index, campo, valor) {
         db_controles[chave][index][campo] = valor;
         dadosAlterados = true;
-        document.getElementById('btnSalvarTabela').style.backgroundColor = '#d97706'; // Fica laranja indicando alteração
-        document.getElementById('btnSalvarTabela').innerText = "⚠️ Salvar Alterações Pendentes";
         
+        const btn = document.getElementById('btnSalvarTabela');
+        btn.style.backgroundColor = '#d97706'; // Laranja
+        btn.innerText = "⏳ Aguardando pausa para salvar...";
+
         if (campo === 'valor' || campo === 'pagamentoData') {
             atualizarTotais(db_controles[chave]);
         }
+
+        // Limpa o timer anterior se o usuário continuar digitando
+        if (autoSaveTimeout) {
+            clearTimeout(autoSaveTimeout);
+        }
+
+        // Cria um novo timer: se o usuário ficar 2 segundos sem alterar nada, ele salva
+        autoSaveTimeout = setTimeout(() => {
+            salvarTabelaNoBanco(true); // O 'true' avisa a função que é um salvamento automático silencioso
+        }, 2000);
     }
 
-    async function salvarTabelaNoBanco() {
+    async function salvarTabelaNoBanco(isAutoSave = false) {
         const prestadorId = document.getElementById('selectPrestadorControl').value;
         const ano = document.getElementById('anoReferencia').value;
         const chave = `${prestadorId}-${ano}`;
+        const btn = document.getElementById('btnSalvarTabela');
 
-        document.getElementById('loader').style.display = 'flex';
+        // Se o clique for manual, mostramos a tela de bloqueio. Se for automático, apenas mudamos o botão.
+        if (!isAutoSave) {
+            document.getElementById('loader').style.display = 'flex';
+        } else {
+            btn.style.backgroundColor = '#1A5EB7'; // Azul
+            btn.innerText = "🔄 Salvando automaticamente...";
+        }
+
         const res = await fetchAPI({ action: 'saveControles', chave: chave, dadosAno: db_controles[chave] });
         
         if(res && res.status === 'success') {
             dadosAlterados = false;
-            const btn = document.getElementById('btnSalvarTabela');
-            btn.style.backgroundColor = 'var(--accent-blue)';
-            btn.innerText = "☁️ Salvar Alterações no Banco";
-            alert("Tabela salva no Google Sheets com sucesso!");
+            
+            // Feedback visual de sucesso
+            btn.style.backgroundColor = '#059669'; // Verde
+            btn.innerText = "✅ Salvo com sucesso";
+            
+            // Retorna o botão ao estado neutro após 3 segundos
+            setTimeout(() => {
+                if(!dadosAlterados) { // Só volta se o usuário não tiver começado a digitar de novo
+                    btn.style.backgroundColor = 'var(--accent-blue)';
+                    btn.innerText = "☁️ Sincronizado";
+                }
+            }, 3000);
+
+            if (!isAutoSave) alert("Tabela salva no Google Sheets com sucesso!");
+        } else {
+            btn.style.backgroundColor = '#dc2626'; // Vermelho
+            btn.innerText = "❌ Erro ao salvar";
         }
-        document.getElementById('loader').style.display = 'none';
+        
+        if (!isAutoSave) {
+            document.getElementById('loader').style.display = 'none';
+        }
     }
 
     function atualizarTotais(dadosAno) {
