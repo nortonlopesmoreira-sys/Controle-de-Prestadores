@@ -34,25 +34,35 @@
         /* Loader Overlay */
         #loader {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(255,255,255,0.9); display: flex; flex-direction: column;
+            background: rgba(255,255,255,0.9); display: none; flex-direction: column;
             justify-content: center; align-items: center; z-index: 9999;
         }
         .spinner { border: 4px solid #f3f3f3; border-top: 4px solid var(--primary-navy); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
+        /* Login Screen */
+        #login-screen { display: flex; justify-content: center; align-items: center; height: 100vh; background-color: var(--primary-navy); }
+        .login-card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 400px; text-align: center; }
+        .login-card h2 { color: var(--primary-navy); margin-top: 0; }
+        .login-card input { width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid var(--border-color); border-radius: 5px; }
+        .login-card button { width: 100%; padding: 12px; font-size: 16px; }
+
         /* Header */
-        header { background-color: var(--primary-navy); color: white; padding: 20px 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
-        header h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: 0.5px;}
-        header .subtitle { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+        header { background-color: var(--primary-navy); color: white; padding: 15px 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .header-left h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: 0.5px;}
+        .header-left .subtitle { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+        .header-right { display: flex; align-items: center; gap: 15px; font-size: 14px; }
+
+        #app-screen { display: none; } /* Hidden by default */
 
         .container { max-width: 1280px; margin: 25px auto; padding: 0 20px; }
         .card { background: var(--card-bg); padding: 24px; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 2px 4px rgba(0,0,0,0.04); margin-bottom: 25px; }
-        .card-header { border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;}
+        .card-header { border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;}
         .card-header h2 { margin: 0; color: var(--primary-navy); font-size: 18px; }
 
         /* Form */
         .form-row { display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; margin-bottom: 15px; }
-        .form-group { display: flex; flex-direction: column; }
+        .form-group { display: flex; flex-direction: column; flex: 1; min-width: 150px;}
         .form-group label { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-dark); }
         input, select { padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 5px; font-size: 14px; outline: none; transition: border-color 0.2s; }
         input:focus, select:focus { border-color: var(--primary-navy); }
@@ -67,180 +77,364 @@
         .btn-danger:hover { background-color: #b91c1c; }
 
         /* Tabelas */
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; background: white; }
-        th { background-color: #f1f5f9; color: var(--primary-navy); font-weight: 700; font-size: 13px; padding: 12px 10px; border: 1px solid var(--border-color); text-align: left; }
-        td { padding: 8px 10px; border: 1px solid var(--border-color); font-size: 14px; }
+        .table-scroll { max-height: 400px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 5px; } /* Ajuste de 20 prestadores na visão inicial */
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { background-color: #f1f5f9; color: var(--primary-navy); font-weight: 700; font-size: 13px; padding: 12px 10px; border-bottom: 1px solid var(--border-color); text-align: left; position: sticky; top: 0; z-index: 1;}
+        td { padding: 8px 10px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
         tbody tr:nth-child(even) { background-color: #f8fafc; }
-
-        /* Input Verde */
-        .date-empenho { transition: all 0.3s ease; }
-        .date-empenho.has-value { background-color: var(--success-bg) !important; border-color: var(--success-border) !important; color: var(--success-text) !important; font-weight: bold; }
 
         /* Resumo */
         .resumo-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 25px; }
         .resumo-card { padding: 20px; border-radius: 8px; border-left: 6px solid; }
         .resumo-card.devido { background-color: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
         .resumo-card.pago { background-color: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
-        .resumo-card .titulo { font-size: 13px; font-weight: 600; text-transform: uppercase; }
-        .resumo-card .valor { font-size: 28px; font-weight: 700; margin-top: 5px; }
-
+        
         .toolbar-export { display: flex; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color); flex-wrap: wrap; }
+
+        /* Campos Extras do Prestador */
+        .dados-extras-box { display: none; background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 20px; }
+        
+        /* --- PAINEL DE ALERTAS DE VENCIMENTO --- */
+        .box-alertas { background: #fffbeb; border: 1px solid #fde68a; padding: 15px 20px; border-radius: 8px; margin-bottom: 25px; display: none; }
+        .box-alertas h3 { margin-top: 0; color: #b45309; font-size: 16px; margin-bottom: 12px; }
+        .alerta-item { padding: 10px 12px; margin-bottom: 8px; border-radius: 5px; font-size: 14px; background: white; }
+        .alerta-item.warning { border-left: 4px solid #d97706; color: #92400e; }
+        .alerta-item.danger { background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; }
+
+        /* Modal Exportar */
+        #modalExport { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+        .modal-content h3 { margin-top: 0; color: var(--primary-navy); }
+        .checkbox-list { margin: 15px 0; border: 1px solid #cbd5e1; padding: 10px; border-radius: 5px; max-height: 250px; overflow-y: auto; }
+        .checkbox-list label { display: block; padding: 5px 0; cursor: pointer; border-bottom: 1px solid #eee; }
     </style>
 </head>
 <body>
 
 <div id="loader">
     <div class="spinner"></div>
-    <h3 style="color: var(--primary-navy); margin-top: 15px;">Sincronizando com Banco de Dados...</h3>
+    <h3 id="loaderText" style="color: var(--primary-navy); margin-top: 15px;">Sincronizando...</h3>
 </div>
 
-<header>
-    <h1>Sistema Integrado de Contratos e Empenhos</h1>
-    <div class="subtitle">Gestão Executiva | Banco de Dados em Nuvem</div>
-</header>
-
-<div class="container">
-    <!-- CADASTRO PRESTADORES -->
-    <div class="card">
-        <div class="card-header">
-            <h2>1. Gestão de Prestadores</h2>
-        </div>
-        <form id="formPrestador" onsubmit="salvarPrestador(event)">
-            <input type="hidden" id="prestadorId">
-            <div class="form-row">
-                <div class="form-group" style="flex: 2;">
-                    <label>Nome do Prestador / Laboratório</label>
-                    <input type="text" id="nome" required placeholder="Ex: Laboratório Central">
-                </div>
-                <div class="form-group" style="flex: 1;">
-                    <label>Valor Mensal Previsto (R$)</label>
-                    <input type="number" id="valorFixo" step="0.01" required placeholder="0,00">
-                </div>
-                <div class="form-group">
-                    <button type="submit" class="btn btn-primary">Salvar no Banco</button>
-                </div>
-            </div>
+<!-- TELA DE LOGIN -->
+<div id="login-screen">
+    <div class="login-card">
+        <h2>Acesso ao Sistema</h2>
+        <form onsubmit="realizarLogin(event)">
+            <input type="text" id="loginUser" placeholder="Usuário" required>
+            <input type="password" id="loginPass" placeholder="Senha" required>
+            <button type="submit" class="btn btn-primary">Entrar</button>
         </form>
-        <table>
-            <thead><tr><th>Prestador</th><th>Valor Mensal</th><th style="width: 160px;">Ações</th></tr></thead>
-            <tbody id="tbodyPrestadores"></tbody>
-        </table>
     </div>
+</div>
 
-    <!-- CONTROLE MENSAL -->
-    <div class="card">
-        <div class="card-header">
-            <h2>2. Execução Orçamentária e Empenhos</h2>
-            <button class="btn btn-accent" id="btnSalvarTabela" onclick="salvarTabelaNoBanco()" style="display:none;">☁️ Salvar Alterações no Banco</button>
+<!-- TELA PRINCIPAL DO SISTEMA -->
+<div id="app-screen">
+    <header>
+        <div class="header-left">
+            <h1>Sistema Integrado de Contratos e Empenhos</h1>
+            <div class="subtitle">Gestão Executiva | Banco de Dados em Nuvem</div>
+        </div>
+        <div class="header-right">
+            <span>Usuário: <strong id="lblNomeUsuario"></strong> | Empresa: <strong id="lblEmpresa"></strong></span>
+            <button class="btn btn-danger" style="padding: 5px 10px;" onclick="fazerLogout()">Sair</button>
+        </div>
+    </header>
+<div class="container">
+    
+    <div class="container">
+        
+        <!-- PAINEL DE ALERTAS -->
+        <div id="painelAlertas" class="box-alertas">
+            <h3>⚠️ Alertas de Vencimento de Contratos</h3>
+            <div id="listaAlertas"></div>
+        </div>
+        <!-- CADASTRO PRESTADORES -->
+        <div class="card">
+            <div class="card-header">
+                <h2>1. Gestão de Prestadores</h2>
+                <button class="btn btn-success" onclick="abrirModalExportAll()">📊 Baixar Excel Geral (Todos)</button>
+            </div>
+            <form id="formPrestador" onsubmit="salvarPrestador(event)">
+                <input type="hidden" id="prestadorId">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>Nome do Prestador / Laboratório</label>
+                        <input type="text" id="nome" required placeholder="Ex: Laboratório Central">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Valor Mensal Previsto (R$)</label>
+                        <input type="number" id="valorFixo" step="0.01" required placeholder="0,00">
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Salvar no Banco</button>
+                    </div>
+                </div>
+            </form>
+            
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>Prestador</th><th>Valor Mensal</th><th style="width: 160px;">Ações</th></tr></thead>
+                    <tbody id="tbodyPrestadores"></tbody>
+                </table>
+            </div>
         </div>
 
-        <div class="form-row">
-            <div class="form-group" style="min-width: 250px;">
-                <label>Selecione o Prestador:</label>
-                <select id="selectPrestadorControl" onchange="carregarControleMensal()">
-                    <option value="">-- Aguardando dados --</option>
-                </select>
+        <!-- CONTROLE MENSAL -->
+        <div class="card">
+            <div class="card-header">
+                <h2>2. Execução Orçamentária e Empenhos</h2>
+                <button class="btn btn-accent" id="btnSalvarTabela" onclick="salvarTabelaNoBanco()" style="display:none;">☁️ Salvar Alterações no Banco</button>
             </div>
-            <div class="form-group" style="width: 140px;">
-                <label>Ano Exercício:</label>
-                <input type="number" id="anoReferencia" value="2026" onchange="carregarControleMensal()">
-            </div>
-        </div>
 
-        <table id="tabelaControleMensal" style="display: none;">
-            <thead>
-                <tr>
-                    <th style="width: 100px;">Mês</th>
-                    <th style="width: 120px;">Valor (R$)</th>
-                    <th style="width: 135px;">Solic. Empenho</th>
-                    <th style="width: 110px;">Despesa Nº</th>
-                    <th>Empenho</th>
-                    <th style="width: 135px;">Envio SEFAZ</th>
-                    <th style="width: 135px;">Pagamento</th>
-                </tr>
-            </thead>
-            <tbody id="bodyControle"></tbody>
-        </table>
-
-        <!-- RESUMO FINANCEIRO -->
-        <div id="painelRelatorio" style="display: none;">
-            <div class="resumo-container">
-                <div class="resumo-card devido">
-                    <div class="titulo">Saldo Devido (Pendente)</div>
-                    <div class="valor" id="totalDevidoTexto">R$ 0,00</div>
+            <div class="form-row">
+                <div class="form-group" style="min-width: 250px;">
+                    <label>Selecione o Prestador:</label>
+                    <select id="selectPrestadorControl" onchange="carregarControleMensal()">
+                        <option value="">-- Aguardando dados --</option>
+                    </select>
                 </div>
-                <div class="resumo-card pago">
-                    <div class="titulo">Total Liquidado (Pago)</div>
-                    <div class="valor" id="totalPagoTexto">R$ 0,00</div>
+                <div class="form-group" style="width: 140px; flex: none;">
+                    <label>Ano Exercício:</label>
+                    <input type="number" id="anoReferencia" value="2026" onchange="carregarControleMensal()">
                 </div>
             </div>
 
-            <div class="toolbar-export">
-                <button type="button" class="btn btn-success" onclick="exportarExcel()">Baixar Excel (.xlsx)</button>
-                <button type="button" class="btn btn-danger" onclick="exportarPDFHtml()">Gerar Relatório PDF</button>
+            <!-- Campos Extras do Prestador (Editáveis) -->
+            <div class="dados-extras-box" id="boxDadosExtras">
+                <div class="form-row" style="margin-bottom:0;">
+                    <div class="form-group"><label>CNPJ</label>
+                        <input type="text" id="extCnpj" placeholder="00.000.000/0000-00" oninput="mascaraCNPJ(this)" onchange="autoSalvarPrestadorExtras()">
+                    </div>
+                    <div class="form-group"><label>Nº Protocolo</label>
+                        <input type="text" id="extProtocolo" placeholder="Ex: PRT-2026-001" onchange="autoSalvarPrestadorExtras()">
+                    </div>
+                    <div class="form-group"><label>Valor do Contrato (R$)</label>
+                        <input type="number" step="0.01" id="extValorCont" placeholder="0,00" onchange="autoSalvarPrestadorExtras()">
+                    </div>
+                    <div class="form-group"><label>Data Início (Vigência)</label>
+                        <input type="date" id="extDataIni" onchange="autoSalvarPrestadorExtras()">
+                    </div>
+                    <div class="form-group"><label>Data Fim (Vencimento)</label>
+                        <input type="date" id="extDataFim" onchange="autoSalvarPrestadorExtras()">
+                    </div>
+                </div>
+                <small style="color: var(--text-muted); display: block; margin-top: 5px;">* Alterações nestes campos são salvas automaticamente no banco de dados.</small>
+            </div>
+
+            <table id="tabelaControleMensal" style="display: none;">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">Mês</th>
+                        <th style="width: 120px;">Valor (R$)</th>
+                        <th style="width: 135px;">Solic. Empenho</th>
+                        <th style="width: 110px;">Despesa Nº</th>
+                        <th>Empenho</th>
+                        <th style="width: 135px;">Envio SEFAZ</th>
+                        <th style="width: 135px;">Pagamento</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyControle"></tbody>
+            </table>
+
+            <!-- RESUMO FINANCEIRO -->
+            <div id="painelRelatorio" style="display: none;">
+                <div class="resumo-container">
+                    <div class="resumo-card devido">
+                        <div class="titulo">Saldo Devido (Pendente)</div>
+                        <div class="valor" id="totalDevidoTexto">R$ 0,00</div>
+                    </div>
+                    <div class="resumo-card pago">
+                        <div class="titulo">Total Liquidado (Pago)</div>
+                        <div class="valor" id="totalPagoTexto">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div class="toolbar-export">
+                    <button type="button" class="btn btn-success" onclick="exportarExcelIndividual()">Baixar Excel Atual (.xlsx)</button>
+                    <button type="button" class="btn btn-danger" onclick="exportarPDFHtml()">Gerar Relatório PDF</button>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- CONTAINER INVISÍVEL PARA GERAR O PDF CORRETAMENTE -->
+<!-- Modal Exportar Todos -->
+<div id="modalExport">
+    <div class="modal-content">
+        <h3>Exportar Relatório Excel (.xlsx)</h3>
+        <p>Selecione os prestadores que deseja incluir no relatório:</p>
+        <div style="margin-bottom: 10px;">
+            <button class="btn btn-accent" style="padding: 5px 10px; font-size:12px;" onclick="marcarTodosExport(true)">Marcar Todos</button>
+            <button class="btn" style="padding: 5px 10px; font-size:12px;" onclick="marcarTodosExport(false)">Desmarcar Todos</button>
+        </div>
+        <div class="checkbox-list" id="listaPrestadoresExport"></div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button class="btn btn-success" onclick="gerarExcelGeral()" style="flex:1;">Gerar Planilha</button>
+            <button class="btn btn-danger" onclick="fecharModalExport()" style="flex:1;">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<!-- CONTAINER INVISÍVEL PARA GERAR O PDF -->
 <div id="pdfArea" style="position: absolute; top: -10000px; left: -10000px; width: 1000px; background: white;"></div>
 
 <script>
-    // URL DO SEU WEB APP CONFIGURADA
+    // === COLOQUE AQUI SUA NOVA URL DO WEB APP APÓS ATUALIZAR O APP SCRIPT ===
     const API_URL = "https://script.google.com/macros/s/AKfycbzgOfrxqE0jld2J26oDC4D14CSYMyzvUjQjvYsbp2MT7w7IolyGOF-W-0PpDy3fCGqN/exec"; 
 
     const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    
+    let currentUser = null;
     let db_prestadores = [];
     let db_controles = {};
     let dadosAlterados = false;
     let autoSaveTimeout = null;
 
-    // Função Genérica de Comunicação com a API (Corrigida e Otimizada)
-    async function fetchAPI(payload) {
-        if(!API_URL || API_URL.trim() === "") {
-            alert("AVISO: Defina a URL do Web App para o banco funcionar.");
-            return null;
-        }
-        try {
-            const response = await fetch(API_URL, {
-                method: 'POST',
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify(payload),
-                redirect: 'follow'
-            });
-            return await response.json();
-        } catch (error) {
-            alert("Erro de conexão com o banco de dados.");
-            console.error(error);
-            return null;
+// --- FUNÇÕES GERAIS / API (AGORA COM SISTEMA DE RETRY ANTI-FALHA) ---
+    function showLoader(msg) { document.getElementById('loaderText').innerText = msg; document.getElementById('loader').style.display = 'flex'; }
+    function hideLoader() { document.getElementById('loader').style.display = 'none'; }
+
+    async function fetchAPI(payload, retries = 3) {
+        if(!API_URL || API_URL.trim() === "") { alert("Defina a URL do Web App."); return null; }
+        
+        for (let i = 0; i < retries; i++) {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload),
+                    redirect: 'follow'
+                });
+                return await response.json();
+            } catch (error) {
+                console.warn(`Tentativa de conexão ${i + 1} falhou. Retentando...`);
+                // Se for a última tentativa, aí sim exibe o erro
+                if (i === retries - 1) {
+                    console.error(error);
+                    alert("A conexão com o banco de dados falhou após várias tentativas. Verifique sua internet ou aguarde alguns minutos.");
+                    return null;
+                }
+                // Aguarda 1,5 segundos antes de tentar novamente para não sobrecarregar
+                await new Promise(res => setTimeout(res, 1500));
+            }
         }
     }
 
-    // Inicialização
-    window.onload = async function() {
-        document.getElementById('loader').style.display = 'flex';
-        const result = await fetchAPI({ action: 'getData' });
+
+    // E LÁ EMBAIXO, SUBSTITUA A FUNÇÃO REGISTRAR ALTERAÇÃO:
+    
+    function registrarAlteracao(chave, index, campo, valor) {
+        db_controles[chave][index][campo] = valor;
+        dadosAlterados = true;
+        
+        const btn = document.getElementById('btnSalvarTabela');
+        btn.style.backgroundColor = '#d97706'; 
+        btn.innerText = "⏳ Aguardando pausa para salvar...";
+
+        if (campo === 'valor' || campo === 'pagamentoData') {
+            atualizarTotais(db_controles[chave]);
+        }
+        
+        if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
+        // Aumentado de 2s para 5s. Assim ele não manda várias requisições picadas 
+        // pro servidor se o usuário estiver preenchendo várias caixinhas rapidamente.
+        autoSaveTimeout = setTimeout(() => { salvarTabelaNoBanco(true); }, 5000);
+    }
+
+    // --- MÁSCARA CNPJ ---
+    function mascaraCNPJ(el) {
+        let v = el.value.replace(/\D/g, "");
+        if (v.length > 14) v = v.slice(0, 14);
+        v = v.replace(/^(\d{2})(\d)/, "$1.$2");
+        v = v.replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3");
+        v = v.replace(/\.(\d{3})(\d)/, ".$1/$2");
+        v = v.replace(/(\d{4})(\d)/, "$1-$2");
+        el.value = v;
+    }
+
+    // --- AUTENTICAÇÃO ---
+    window.onload = function() {
+        const salvo = localStorage.getItem('sice_user');
+        if(salvo) {
+            currentUser = JSON.parse(salvo);
+            iniciarSistema();
+        } else {
+            document.getElementById('login-screen').style.display = 'flex';
+        }
+    };
+
+    async function realizarLogin(e) {
+        e.preventDefault();
+        showLoader("Autenticando...");
+        const u = document.getElementById('loginUser').value;
+        const p = document.getElementById('loginPass').value;
+        
+        const res = await fetchAPI({ action: 'login', user: u, pass: p });
+        hideLoader();
+        
+        if(res && res.status === 'success') {
+            currentUser = res.user;
+            localStorage.setItem('sice_user', JSON.stringify(currentUser));
+            iniciarSistema();
+        } else {
+            alert(res.message || "Erro no login");
+        }
+    }
+
+    function fazerLogout() {
+        localStorage.removeItem('sice_user');
+        location.reload();
+    }
+
+    // --- CARREGAMENTO DO SISTEMA ---
+    async function iniciarSistema() {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app-screen').style.display = 'block';
+        
+        document.getElementById('lblNomeUsuario').innerText = currentUser.nome;
+        document.getElementById('lblEmpresa').innerText = currentUser.empresa;
+
+        showLoader("Carregando Dados da Empresa...");
+        const result = await fetchAPI({ action: 'getData', empresa: currentUser.empresa });
         if (result) {
             db_prestadores = result.prestadores || [];
             db_controles = result.controles || {};
             renderizarTabelaPrestadores();
             atualizarSelectPrestadores();
+            
+            // --- ADICIONE ESTA LINHA AQUI ---
+            verificarVencimentos(); 
         }
-        document.getElementById('loader').style.display = 'none';
-    };
+        hideLoader();
+    }
 
     // --- CRUD PRESTADORES ---
     async function salvarPrestador(e) {
-        e.preventDefault();
-        document.getElementById('loader').style.display = 'flex';
+        if(e) e.preventDefault();
+        showLoader("Salvando no banco...");
         
         const idInput = document.getElementById('prestadorId').value;
         const p = {
             id: idInput || Date.now().toString(),
             nome: document.getElementById('nome').value,
-            valor: document.getElementById('valorFixo').value
+            valor: document.getElementById('valorFixo').value,
+            empresa: currentUser.empresa, // Força amarração
+            cnpj: "", protocolo: "", valor_contrato: "", data_inicio: "", data_fim: "" // Mantém vazios em caso de novo
         };
+
+        // Se estiver editando, mantém os extras que já existiam
+        if(idInput) {
+            const index = db_prestadores.findIndex(x => x.id === idInput);
+            if(index > -1) {
+                p.cnpj = db_prestadores[index].cnpj;
+                p.protocolo = db_prestadores[index].protocolo;
+                p.valor_contrato = db_prestadores[index].valor_contrato;
+                p.data_inicio = db_prestadores[index].data_inicio;
+                p.data_fim = db_prestadores[index].data_fim;
+            }
+        }
 
         const res = await fetchAPI({ action: 'savePrestador', data: p });
         if (res && res.status === 'success') {
@@ -254,8 +448,31 @@
             atualizarSelectPrestadores();
             document.getElementById('formPrestador').reset();
             document.getElementById('prestadorId').value = '';
+            
+            // Recarrega controle se o editado for o ativo
+            if(document.getElementById('selectPrestadorControl').value === p.id) {
+                carregarControleMensal();
+            }
         }
-        document.getElementById('loader').style.display = 'none';
+        hideLoader();
+    }
+
+    async function autoSalvarPrestadorExtras() {
+        const prestadorId = document.getElementById('selectPrestadorControl').value;
+        if(!prestadorId) return;
+
+        const pIndex = db_prestadores.findIndex(x => x.id === prestadorId);
+        if(pIndex === -1) return;
+
+        // Atualiza a memoria
+        db_prestadores[pIndex].cnpj = document.getElementById('extCnpj').value;
+        db_prestadores[pIndex].protocolo = document.getElementById('extProtocolo').value;
+        db_prestadores[pIndex].valor_contrato = document.getElementById('extValorCont').value;
+        db_prestadores[pIndex].data_inicio = document.getElementById('extDataIni').value;
+        db_prestadores[pIndex].data_fim = document.getElementById('extDataFim').value;
+
+        // Salva silenciosamente
+        await fetchAPI({ action: 'savePrestador', data: db_prestadores[pIndex] });
     }
 
     function editarPrestador(id) {
@@ -269,18 +486,66 @@
     }
 
     async function excluirPrestador(id) {
-        if(confirm('Excluir este prestador definitivamente do banco de dados?')) {
-            document.getElementById('loader').style.display = 'flex';
-            const res = await fetchAPI({ action: 'deletePrestador', id: id });
+        if(confirm('Excluir este prestador definitivamente?')) {
+            showLoader("Excluindo...");
+            const res = await fetchAPI({ action: 'deletePrestador', id: id, empresa: currentUser.empresa });
             if (res && res.status === 'success') {
                 db_prestadores = db_prestadores.filter(x => x.id !== id.toString());
                 renderizarTabelaPrestadores();
                 atualizarSelectPrestadores();
                 document.getElementById('tabelaControleMensal').style.display = 'none';
                 document.getElementById('painelRelatorio').style.display = 'none';
+                document.getElementById('boxDadosExtras').style.display = 'none';
             }
-            document.getElementById('loader').style.display = 'none';
+            hideLoader();
         }
+    }
+
+// --- VERIFICAÇÃO DE VENCIMENTOS ---
+    function verificarVencimentos() {
+        const painelAlertas = document.getElementById('painelAlertas');
+        const listaAlertas = document.getElementById('listaAlertas');
+        listaAlertas.innerHTML = '';
+        let temAlerta = false;
+
+        // Pega a data de hoje, zerando as horas para comparação justa
+        const hoje = new Date();
+        hoje.setHours(0,0,0,0);
+
+        db_prestadores.forEach(p => {
+            if (p.data_fim) {
+                // Converte a string "YYYY-MM-DD" para o formato de data nativo
+                const partes = p.data_fim.split('-');
+                if (partes.length === 3) {
+                    const dataFim = new Date(partes[0], partes[1] - 1, partes[2]);
+                    const diffTempo = dataFim - hoje;
+                    const diffDias = Math.ceil(diffTempo / (1000 * 60 * 60 * 24));
+                    const dataFormatada = p.data_fim.split('-').reverse().join('/');
+
+                    // Se faltam 60 dias ou menos (e não está vencido)
+                    if (diffDias <= 60 && diffDias >= 0) {
+                        temAlerta = true;
+                        listaAlertas.innerHTML += `
+                            <div class="alerta-item warning">
+                                <strong>Atenção:</strong> O contrato com <strong>${p.nome}</strong> vence em ${diffDias} dia(s) (${dataFormatada}).
+                            </div>
+                        `;
+                    } 
+                    // Se a data já passou (vencido)
+                    else if (diffDias < 0) {
+                        temAlerta = true;
+                        listaAlertas.innerHTML += `
+                            <div class="alerta-item danger">
+                                <strong>🚨 Vencido:</strong> O contrato com <strong>${p.nome}</strong> está VENCIDO desde ${dataFormatada}.
+                            </div>
+                        `;
+                    }
+                }
+            }
+        });
+
+        // Mostra ou esconde o painel baseado na existência de alertas
+        painelAlertas.style.display = temAlerta ? 'block' : 'none';
     }
 
     function renderizarTabelaPrestadores() {
@@ -290,7 +555,7 @@
             tbody.innerHTML += `
                 <tr>
                     <td><strong>${p.nome}</strong></td>
-                    <td>R$ ${parseFloat(p.valor).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+                    <td>R$ ${parseFloat(p.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
                     <td>
                         <button class="btn btn-primary" style="padding: 4px 8px; font-size: 12px;" onclick="editarPrestador('${p.id}')">Editar</button>
                         <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="excluirPrestador('${p.id}')">Excluir</button>
@@ -302,20 +567,25 @@
 
     function atualizarSelectPrestadores() {
         const select = document.getElementById('selectPrestadorControl');
+        const atual = select.value;
         select.innerHTML = '<option value="">-- Selecione um Prestador --</option>';
         db_prestadores.forEach(p => { select.innerHTML += `<option value="${p.id}">${p.nome}</option>`; });
+        select.value = atual; // mantém selecionado se existir
     }
 
     // --- CONTROLE MENSAL ---
     function carregarControleMensal() {
         const prestadorId = document.getElementById('selectPrestadorControl').value;
         const ano = document.getElementById('anoReferencia').value;
+        
+        const boxExtras = document.getElementById('boxDadosExtras');
         const tabela = document.getElementById('tabelaControleMensal');
         const painelRelatorio = document.getElementById('painelRelatorio');
         const btnSalvar = document.getElementById('btnSalvarTabela');
         const tbody = document.getElementById('bodyControle');
 
         if (!prestadorId) {
+            boxExtras.style.display = 'none';
             tabela.style.display = 'none';
             painelRelatorio.style.display = 'none';
             btnSalvar.style.display = 'none';
@@ -323,6 +593,15 @@
         }
 
         const prestador = db_prestadores.find(p => p.id === prestadorId);
+        
+        // Popula Extras
+        document.getElementById('extCnpj').value = prestador.cnpj || "";
+        document.getElementById('extProtocolo').value = prestador.protocolo || "";
+        document.getElementById('extValorCont').value = prestador.valor_contrato || "";
+        document.getElementById('extDataIni').value = prestador.data_inicio || "";
+        document.getElementById('extDataFim').value = prestador.data_fim || "";
+        boxExtras.style.display = 'block';
+
         const chaveControle = `${prestadorId}-${ano}`;
         
         if (!db_controles[chaveControle]) {
@@ -342,9 +621,9 @@
                 <tr>
                     <td><strong>${linha.mes}</strong></td>
                     <td><input type="number" step="0.01" style="width:100%" value="${linha.valor}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'valor', this.value)"></td>
-                    <td><input type="date" class="date-empenho ${linha.solicitacaoData ? 'has-value' : ''}" style="width:100%" value="${linha.solicitacaoData}" onchange="tratarCorData(this); registrarAlteracao('${chaveControle}', ${i}, 'solicitacaoData', this.value)"></td>
+                    <td><input type="date" style="width:100%; border-color: ${linha.solicitacaoData ? 'var(--success-border)':'var(--border-color)'}; background: ${linha.solicitacaoData ? 'var(--success-bg)':'white'};" value="${linha.solicitacaoData}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'solicitacaoData', this.value); this.style.backgroundColor=this.value?'var(--success-bg)':'white';"></td>
                     <td><input type="number" style="width:100%" value="${linha.despesaNum}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'despesaNum', this.value)"></td>
-                    <td><input type="text" style="width:100%" value="${linha.empenhoTexto}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'empenhoTexto', this.value)" placeholder="2026/000649"></td>
+                    <td><input type="text" style="width:100%" value="${linha.empenhoTexto}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'empenhoTexto', this.value)"></td>
                     <td><input type="date" style="width:100%" value="${linha.sefazData}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'sefazData', this.value)"></td>
                     <td><input type="date" style="width:100%" value="${linha.pagamentoData}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'pagamentoData', this.value)"></td>
                 </tr>
@@ -354,29 +633,19 @@
         atualizarTotais(dadosAno);
     }
 
-    function tratarCorData(el) {
-        if (el.value) el.classList.add('has-value'); else el.classList.remove('has-value');
-    }
-
     function registrarAlteracao(chave, index, campo, valor) {
         db_controles[chave][index][campo] = valor;
         dadosAlterados = true;
         
         const btn = document.getElementById('btnSalvarTabela');
-        btn.style.backgroundColor = '#d97706'; // Laranja
+        btn.style.backgroundColor = '#d97706'; 
         btn.innerText = "⏳ Aguardando pausa para salvar...";
 
         if (campo === 'valor' || campo === 'pagamentoData') {
             atualizarTotais(db_controles[chave]);
         }
-
-        if (autoSaveTimeout) {
-            clearTimeout(autoSaveTimeout);
-        }
-
-        autoSaveTimeout = setTimeout(() => {
-            salvarTabelaNoBanco(true);
-        }, 2000);
+        if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
+        autoSaveTimeout = setTimeout(() => { salvarTabelaNoBanco(true); }, 2000);
     }
 
     async function salvarTabelaNoBanco(isAutoSave = false) {
@@ -385,78 +654,127 @@
         const chave = `${prestadorId}-${ano}`;
         const btn = document.getElementById('btnSalvarTabela');
 
-        if (!isAutoSave) {
-            document.getElementById('loader').style.display = 'flex';
-        } else {
-            btn.style.backgroundColor = '#1A5EB7'; // Azul
-            btn.innerText = "🔄 Salvando automaticamente...";
-        }
+        if (!isAutoSave) showLoader("Salvando tabela...");
+        else { btn.style.backgroundColor = '#1A5EB7'; btn.innerText = "🔄 Salvando..."; }
 
         const res = await fetchAPI({ action: 'saveControles', chave: chave, dadosAno: db_controles[chave] });
         
         if(res && res.status === 'success') {
             dadosAlterados = false;
-            
-            btn.style.backgroundColor = '#059669'; // Verde
-            btn.innerText = "✅ Salvo com sucesso";
-            
-            setTimeout(() => {
-                if(!dadosAlterados) {
-                    btn.style.backgroundColor = 'var(--accent-blue)';
-                    btn.innerText = "☁️ Sincronizado";
-                }
-            }, 3000);
-
-            if (!isAutoSave) alert("Tabela salva no Google Sheets com sucesso!");
+            btn.style.backgroundColor = '#059669'; btn.innerText = "✅ Salvo com sucesso";
+            setTimeout(() => { if(!dadosAlterados){ btn.style.backgroundColor = 'var(--accent-blue)'; btn.innerText = "☁️ Sincronizado"; } }, 3000);
         } else {
-            btn.style.backgroundColor = '#dc2626'; // Vermelho
-            btn.innerText = "❌ Erro ao salvar";
+            btn.style.backgroundColor = '#dc2626'; btn.innerText = "❌ Erro ao salvar";
         }
-        
-        if (!isAutoSave) {
-            document.getElementById('loader').style.display = 'none';
-        }
+        if (!isAutoSave) hideLoader();
     }
 
     function atualizarTotais(dadosAno) {
         let totalPago = 0, totalDevido = 0;
         dadosAno.forEach(linha => {
             let valor = parseFloat(linha.valor) || 0;
-            if (linha.pagamentoData) totalPago += valor;
-            else totalDevido += valor;
+            if (linha.pagamentoData) totalPago += valor; else totalDevido += valor;
         });
-        const formata = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        document.getElementById('totalPagoTexto').innerText = formata(totalPago);
-        document.getElementById('totalDevidoTexto').innerText = formata(totalDevido);
+        const f = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        document.getElementById('totalPagoTexto').innerText = f(totalPago);
+        document.getElementById('totalDevidoTexto').innerText = f(totalDevido);
     }
 
-    // --- RELATÓRIOS EXCEL E PDF ---
-    function exportarExcel() {
+    // --- RELATÓRIOS EXCEL ---
+    function exportarExcelIndividual() {
         const prestadorSelect = document.getElementById('selectPrestadorControl');
+        const pId = prestadorSelect.value;
         const nomePrestador = prestadorSelect.options[prestadorSelect.selectedIndex].text;
+        const pData = db_prestadores.find(x => x.id === pId);
         const ano = document.getElementById('anoReferencia').value;
-        const chave = `${prestadorSelect.value}-${ano}`;
+        const chave = `${pId}-${ano}`;
         
-        const dadosPlanilha = db_controles[chave].map(linha => ({
-            "Mês": linha.mes, "Valor Previsto (R$)": parseFloat(linha.valor || 0),
-            "Data Solicitação": linha.solicitacaoData ? linha.solicitacaoData.split('-').reverse().join('/') : '',
-            "Número Despesa": linha.despesaNum, "Empenho": linha.empenhoTexto,
-            "Enviado SEFAZ": linha.sefazData ? linha.sefazData.split('-').reverse().join('/') : '',
-            "Data Pagamento": linha.pagamentoData ? linha.pagamentoData.split('-').reverse().join('/') : '',
-            "Situação": linha.pagamentoData ? "PAGO" : "DEVIDO"
-        }));
+        gerarWbUnico([pData], ano, `Controle_${nomePrestador}_${ano}.xlsx`);
+    }
+
+    // Modal Múltiplos Export
+    function abrirModalExportAll() {
+        if(db_prestadores.length === 0) { alert("Nenhum prestador cadastrado."); return; }
+        
+        const lista = document.getElementById('listaPrestadoresExport');
+        lista.innerHTML = '';
+        db_prestadores.forEach(p => {
+            lista.innerHTML += `
+                <label>
+                    <input type="checkbox" class="chk-export" value="${p.id}" checked>
+                    ${p.nome}
+                </label>
+            `;
+        });
+        document.getElementById('modalExport').style.display = 'flex';
+    }
+
+    function fecharModalExport() {
+        document.getElementById('modalExport').style.display = 'none';
+    }
+
+    function marcarTodosExport(status) {
+        document.querySelectorAll('.chk-export').forEach(chk => chk.checked = status);
+    }
+
+    function gerarExcelGeral() {
+        const checkboxes = document.querySelectorAll('.chk-export:checked');
+        const ids = Array.from(checkboxes).map(c => c.value);
+        if(ids.length === 0) { alert("Selecione pelo menos um prestador."); return; }
+        
+        const prestadoresParaExportar = db_prestadores.filter(p => ids.includes(p.id));
+        const ano = document.getElementById('anoReferencia').value || new Date().getFullYear();
+        
+        gerarWbUnico(prestadoresParaExportar, ano, `Relatorio_Geral_Empenhos_${ano}.xlsx`);
+        fecharModalExport();
+    }
+
+    // Gerador de Excel unificado (usado por individual e geral)
+    function gerarWbUnico(prestadoresArray, ano, nomeArquivo) {
+        let dadosPlanilha = [];
+
+        prestadoresArray.forEach(p => {
+            const chave = `${p.id}-${ano}`;
+            const controlesData = db_controles[chave] || [];
+            
+            controlesData.forEach(linha => {
+                dadosPlanilha.push({
+                    "Prestador": p.nome,
+                    "CNPJ": p.cnpj || "-",
+                    "Protocolo": p.protocolo || "-",
+                    "Valor Contrato": parseFloat(p.valor_contrato || 0),
+                    "Data Fim Contrato": p.data_fim ? p.data_fim.split('-').reverse().join('/') : "-",
+                    "Mês": linha.mes,
+                    "Valor Previsto (R$)": parseFloat(linha.valor || 0),
+                    "Data Solicitação": linha.solicitacaoData ? linha.solicitacaoData.split('-').reverse().join('/') : '',
+                    "Número Despesa": linha.despesaNum, 
+                    "Empenho": linha.empenhoTexto,
+                    "Enviado SEFAZ": linha.sefazData ? linha.sefazData.split('-').reverse().join('/') : '',
+                    "Data Pagamento": linha.pagamentoData ? linha.pagamentoData.split('-').reverse().join('/') : '',
+                    "Situação": linha.pagamentoData ? "PAGO" : "DEVIDO"
+                });
+            });
+        });
+
+        if(dadosPlanilha.length === 0) {
+            alert("Nenhum dado encontrado para gerar a planilha.");
+            return;
+        }
 
         const ws = XLSX.utils.json_to_sheet(dadosPlanilha);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Controles");
-        XLSX.writeFile(wb, `Controle_${nomePrestador}_${ano}.xlsx`);
+        XLSX.writeFile(wb, nomeArquivo);
     }
 
+    // --- RELATÓRIO PDF (Mantido intacto visualmente) ---
     function exportarPDFHtml() {
         const prestadorSelect = document.getElementById('selectPrestadorControl');
+        const pId = prestadorSelect.value;
+        const prestadorObj = db_prestadores.find(x => x.id === pId);
         const nomePrestador = prestadorSelect.options[prestadorSelect.selectedIndex].text;
         const ano = document.getElementById('anoReferencia').value;
-        const chave = `${prestadorSelect.value}-${ano}`;
+        const chave = `${pId}-${ano}`;
         const dadosAno = db_controles[chave] || [];
 
         let totalPago = 0, totalDevido = 0;
@@ -485,11 +803,10 @@
         const pdfArea = document.getElementById('pdfArea');
         pdfArea.innerHTML = `
             <div id="pdfContent" style="padding: 40px; font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; background: white; width: 1000px;">
-                
                 <div style="border-bottom: 4px solid #05316e; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between;">
                     <div>
                         <h1 style="color: #05316e; margin: 0; font-size: 26px; text-transform: uppercase; font-weight: 800;">Relatório de Empenhos</h1>
-                        <div style="font-size: 16px; color: #475569; margin-top: 8px;">Prestador: <strong>${nomePrestador}</strong></div>
+                        <div style="font-size: 16px; color: #475569; margin-top: 8px;">Prestador: <strong>${nomePrestador}</strong> | CNPJ: ${prestadorObj.cnpj || '-'}</div>
                     </div>
                     <div style="text-align: right; font-size: 14px; color: #64748b;">
                         <div>Exercício: <strong>${ano}</strong></div>
@@ -522,15 +839,10 @@
                         <div style="font-size: 24px; font-weight: bold; color: #065f46; margin-top: 5px;">R$ ${totalPago.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
                     </div>
                 </div>
-                
-                <div style="margin-top: 40px; text-align: center; color: #94a3b8; font-size: 11px;">
-                    Gerado automaticamente pelo Sistema Integrado de Contratos - ${new Date().getFullYear()}
-                </div>
             </div>
         `;
 
-        document.getElementById('loader').style.display = 'flex';
-
+        showLoader("Gerando PDF...");
         setTimeout(() => {
             const element = document.getElementById('pdfContent');
             const opt = {
@@ -543,7 +855,7 @@
 
             html2pdf().set(opt).from(element).save().then(() => {
                 pdfArea.innerHTML = '';
-                document.getElementById('loader').style.display = 'none';
+                hideLoader();
             });
         }, 500);
     }
