@@ -290,7 +290,32 @@
     let db_prestadores = [];
     let db_controles = {};
     let dadosAlterados = false;
-    let autoSaveTimeout = null;
+
+    // --- CORREÇÃO DE GRAVAÇÃO (ver comentários abaixo) ---
+    // Antes existia UM único "autoSaveTimeout" global e o salvamento lia o
+    // prestador/ano SELECIONADOS NO MOMENTO EM QUE O TIMER DISPARAVA (e não no
+    // momento em que o campo foi editado). Se o usuário trocasse de prestador
+    // ou de ano antes do timer disparar, a alteração feita ficava "perdida":
+    // o timer disparava e salvava os dados do prestador/ano ATUAL na tela
+    // (não o que foi editado). Isso explica o "às vezes salva, às vezes não".
+    //
+    // Agora cada "chave" (prestadorId-ano) tem seu próprio timer, e o valor
+    // salvo é sempre o da chave que foi realmente editada.
+    let autoSaveTimers = {};      // { chave: timeoutId }
+    let chaveAtual = null;        // chave (prestadorId-ano) exibida na tela agora
+
+    // Fila de gravações: garante que nunca existam duas requisições de
+    // escrita (saveControles/savePrestador/deletePrestador) em andamento ao
+    // mesmo tempo. O Apps Script usa um Lock único por planilha; disparar
+    // requisições em paralelo faz uma delas estourar o tempo de espera do
+    // Lock e falhar silenciosamente. Enfileirando, cada gravação só começa
+    // depois que a anterior termina.
+    let writeChain = Promise.resolve();
+    function enqueueWrite(payload) {
+        const resultado = writeChain.then(() => fetchAPI(payload));
+        writeChain = resultado.catch(() => {}); // erro não trava a fila
+        return resultado;
+    }
 
 // --- FUNÇÕES GERAIS / API (AGORA COM SISTEMA DE RETRY ANTI-FALHA) ---
     function showLoader(msg) { document.getElementById('loaderText').innerText = msg; document.getElementById('loader').style.display = 'flex'; }
@@ -323,25 +348,22 @@
     }
 
 
-    // E LÁ EMBAIXO, SUBSTITUA A FUNÇÃO REGISTRAR ALTERAÇÃO:
-    
-    function registrarAlteracao(chave, index, campo, valor) {
-        db_controles[chave][index][campo] = valor;
-        dadosAlterados = true;
-        
-        const btn = document.getElementById('btnSalvarTabela');
-        btn.style.backgroundColor = '#d97706'; 
-        btn.innerText = "⏳ Aguardando pausa para salvar...";
+    // (A lógica de auto-salvamento vive agora em uma única função,
+    // "registrarAlteracao", definida mais abaixo, próxima do resto do
+    // controle mensal. Antes havia DUAS funções com esse mesmo nome nesse
+    // arquivo — em JavaScript a segunda declaração simplesmente sobrescrevia
+    // a primeira, então a de cima nunca era usada; foi removida para evitar
+    // confusão ao dar manutenção.)
 
-        if (campo === 'valor' || campo === 'pagamentoData') {
-            atualizarTotais(db_controles[chave]);
+    // Avisa o usuário se tentar fechar/recarregar a página com alterações
+    // ainda não confirmadas pelo servidor (dado só na memória do navegador).
+    window.addEventListener('beforeunload', function (e) {
+        const temAutoSavePendente = Object.keys(autoSaveTimers).length > 0;
+        if (dadosAlterados || temAutoSavePendente) {
+            e.preventDefault();
+            e.returnValue = '';
         }
-        
-        if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
-        // Aumentado de 2s para 5s. Assim ele não manda várias requisições picadas 
-        // pro servidor se o usuário estiver preenchendo várias caixinhas rapidamente.
-        autoSaveTimeout = setTimeout(() => { salvarTabelaNoBanco(true); }, 5000);
-    }
+    });
 
     // --- MÁSCARA CNPJ ---
     function mascaraCNPJ(el) {
@@ -436,7 +458,7 @@
             }
         }
 
-        const res = await fetchAPI({ action: 'savePrestador', data: p });
+        const res = await enqueueWrite({ action: 'savePrestador', data: p });
         if (res && res.status === 'success') {
             if (idInput) {
                 const index = db_prestadores.findIndex(x => x.id === idInput);
@@ -471,8 +493,9 @@
         db_prestadores[pIndex].data_inicio = document.getElementById('extDataIni').value;
         db_prestadores[pIndex].data_fim = document.getElementById('extDataFim').value;
 
-        // Salva silenciosamente
-        await fetchAPI({ action: 'savePrestador', data: db_prestadores[pIndex] });
+        // Salva silenciosamente (enfileirado para não colidir com o Lock do
+        // Apps Script caso um salvamento da tabela de controles esteja rolando)
+        await enqueueWrite({ action: 'savePrestador', data: db_prestadores[pIndex] });
     }
 
     function editarPrestador(id) {
@@ -488,7 +511,7 @@
     async function excluirPrestador(id) {
         if(confirm('Excluir este prestador definitivamente?')) {
             showLoader("Excluindo...");
-            const res = await fetchAPI({ action: 'deletePrestador', id: id, empresa: currentUser.empresa });
+            const res = await enqueueWrite({ action: 'deletePrestador', id: id, empresa: currentUser.empresa });
             if (res && res.status === 'success') {
                 db_prestadores = db_prestadores.filter(x => x.id !== id.toString());
                 renderizarTabelaPrestadores();
@@ -574,10 +597,27 @@
     }
 
     // --- CONTROLE MENSAL ---
-    function carregarControleMensal() {
+    async function carregarControleMensal() {
         const prestadorId = document.getElementById('selectPrestadorControl').value;
         const ano = document.getElementById('anoReferencia').value;
-        
+        const novaChave = prestadorId ? `${prestadorId}-${ano}` : null;
+
+        // CORREÇÃO PRINCIPAL: antes de trocar de prestador/ano, se a tabela
+        // anterior tinha uma gravação automática pendente (o usuário editou
+        // um campo e ainda não passaram os 2s do debounce), força o envio
+        // AGORA. Sem isso, o timer antigo dispararia depois já lendo o
+        // prestador/ano novos da tela, e a edição feita no prestador anterior
+        // nunca chegava a ser salva no banco.
+        if (chaveAtual && chaveAtual !== novaChave && autoSaveTimers[chaveAtual]) {
+            clearTimeout(autoSaveTimers[chaveAtual]);
+            delete autoSaveTimers[chaveAtual];
+            showLoader("Salvando alterações pendentes...");
+            await salvarChaveNoBanco(chaveAtual, true);
+            hideLoader();
+        }
+
+        chaveAtual = novaChave;
+
         const boxExtras = document.getElementById('boxDadosExtras');
         const tabela = document.getElementById('tabelaControleMensal');
         const painelRelatorio = document.getElementById('painelRelatorio');
@@ -602,7 +642,7 @@
         document.getElementById('extDataFim').value = prestador.data_fim || "";
         boxExtras.style.display = 'block';
 
-        const chaveControle = `${prestadorId}-${ano}`;
+        const chaveControle = novaChave;
         
         if (!db_controles[chaveControle]) {
             db_controles[chaveControle] = meses.map((mes) => ({
@@ -614,6 +654,9 @@
         tabela.style.display = 'table';
         painelRelatorio.style.display = 'block';
         btnSalvar.style.display = 'inline-flex';
+        btnSalvar.style.backgroundColor = 'var(--accent-blue)';
+        btnSalvar.innerText = "☁️ Salvar Alterações no Banco";
+        dadosAlterados = false;
         tbody.innerHTML = '';
 
         dadosAno.forEach((linha, i) => {
@@ -633,40 +676,75 @@
         atualizarTotais(dadosAno);
     }
 
+    // Chamada a cada "onchange" de um campo da tabela mensal. Agenda um
+    // auto-save PARA A CHAVE (prestador-ano) que foi de fato editada — nunca
+    // para "o que estiver selecionado na tela quando o timer disparar".
     function registrarAlteracao(chave, index, campo, valor) {
         db_controles[chave][index][campo] = valor;
-        dadosAlterados = true;
-        
-        const btn = document.getElementById('btnSalvarTabela');
-        btn.style.backgroundColor = '#d97706'; 
-        btn.innerText = "⏳ Aguardando pausa para salvar...";
 
-        if (campo === 'valor' || campo === 'pagamentoData') {
-            atualizarTotais(db_controles[chave]);
+        if (chave === chaveAtual) {
+            dadosAlterados = true;
+            const btn = document.getElementById('btnSalvarTabela');
+            btn.style.backgroundColor = '#d97706';
+            btn.innerText = "⏳ Aguardando pausa para salvar...";
+
+            if (campo === 'valor' || campo === 'pagamentoData') {
+                atualizarTotais(db_controles[chave]);
+            }
         }
-        if (autoSaveTimeout) clearTimeout(autoSaveTimeout);
-        autoSaveTimeout = setTimeout(() => { salvarTabelaNoBanco(true); }, 2000);
+
+        if (autoSaveTimers[chave]) clearTimeout(autoSaveTimers[chave]);
+        // 2s de "pausa" para não disparar uma requisição a cada tecla; se o
+        // usuário trocar de prestador/ano antes disso, carregarControleMensal
+        // cuida de forçar o envio (ver acima).
+        autoSaveTimers[chave] = setTimeout(() => {
+            delete autoSaveTimers[chave];
+            salvarChaveNoBanco(chave, true);
+        }, 2000);
     }
 
-    async function salvarTabelaNoBanco(isAutoSave = false) {
-        const prestadorId = document.getElementById('selectPrestadorControl').value;
-        const ano = document.getElementById('anoReferencia').value;
-        const chave = `${prestadorId}-${ano}`;
+    // Faz a gravação de fato. Sempre recebe a chave explicitamente (nunca lê
+    // o <select>/<input> na hora de montar o payload) e passa pela fila
+    // "writeChain"/enqueueWrite para nunca rodar em paralelo com outra
+    // gravação (o que estoura o Lock de 10s no Apps Script e falha).
+    async function salvarChaveNoBanco(chave, isAutoSave = false) {
         const btn = document.getElementById('btnSalvarTabela');
+        const ehChaveVisivel = (chave === chaveAtual);
 
-        if (!isAutoSave) showLoader("Salvando tabela...");
-        else { btn.style.backgroundColor = '#1A5EB7'; btn.innerText = "🔄 Salvando..."; }
-
-        const res = await fetchAPI({ action: 'saveControles', chave: chave, dadosAno: db_controles[chave] });
-        
-        if(res && res.status === 'success') {
-            dadosAlterados = false;
-            btn.style.backgroundColor = '#059669'; btn.innerText = "✅ Salvo com sucesso";
-            setTimeout(() => { if(!dadosAlterados){ btn.style.backgroundColor = 'var(--accent-blue)'; btn.innerText = "☁️ Sincronizado"; } }, 3000);
-        } else {
-            btn.style.backgroundColor = '#dc2626'; btn.innerText = "❌ Erro ao salvar";
+        if (ehChaveVisivel) {
+            if (!isAutoSave) showLoader("Salvando tabela...");
+            else { btn.style.backgroundColor = '#1A5EB7'; btn.innerText = "🔄 Salvando..."; }
         }
-        if (!isAutoSave) hideLoader();
+
+        const dadosParaSalvar = db_controles[chave];
+        const res = await enqueueWrite({ action: 'saveControles', chave: chave, dadosAno: dadosParaSalvar });
+
+        if (res && res.status === 'success') {
+            if (ehChaveVisivel) {
+                dadosAlterados = false;
+                btn.style.backgroundColor = '#059669'; btn.innerText = "✅ Salvo com sucesso";
+                setTimeout(() => { if (!dadosAlterados) { btn.style.backgroundColor = 'var(--accent-blue)'; btn.innerText = "☁️ Sincronizado"; } }, 3000);
+            }
+        } else {
+            // Antes, uma falha aqui (ex.: timeout do Lock do Apps Script por
+            // duas gravações simultâneas) simplesmente pintava o botão de
+            // vermelho e a alteração ficava perdida se o usuário não
+            // percebesse. Agora reagenda uma nova tentativa automaticamente.
+            if (ehChaveVisivel) { btn.style.backgroundColor = '#dc2626'; btn.innerText = "❌ Erro ao salvar, tentando novamente..."; }
+            autoSaveTimers[chave] = setTimeout(() => {
+                delete autoSaveTimers[chave];
+                salvarChaveNoBanco(chave, true);
+            }, 5000);
+        }
+        if (ehChaveVisivel && !isAutoSave) hideLoader();
+        return res;
+    }
+
+    // Botão manual "☁️ Salvar Alterações no Banco"
+    async function salvarTabelaNoBanco(isAutoSave = false) {
+        if (!chaveAtual) return;
+        if (autoSaveTimers[chaveAtual]) { clearTimeout(autoSaveTimers[chaveAtual]); delete autoSaveTimers[chaveAtual]; }
+        await salvarChaveNoBanco(chaveAtual, isAutoSave);
     }
 
     function atualizarTotais(dadosAno) {
