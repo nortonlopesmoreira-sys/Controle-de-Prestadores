@@ -3,958 +3,941 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu Controle Financeiro Pro</title>
-    <!-- Versão fixada (evita que uma atualização automática da CDN quebre ou comprometa o site).
-         Para reforçar ainda mais, gere o hash "integrity" desta versão em https://www.srihash.org/
-         e adicione integrity="sha384-..." crossorigin="anonymous" nesta tag. -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <title>Gestão de Prestadores e Empenhos</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
     <style>
         :root {
-            --bg: #f4f6f9; --primary: #1f2937; --secondary: #2f6fed;
-            --success: #16a394; --danger: #e0294f; --warning: #d98c0a;
-            --card-bg: #ffffff; --text: #2d3748;
-            --radius-btn: 10px; --radius-card: 16px;
+            --primary-navy: #05316e;
+            --primary-navy-hover: #03214b;
+            --accent-blue: #1A5EB7;
+            --bg-body: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            
+            --success-bg: #d1fae5;
+            --success-border: #10b981;
+            --success-text: #065f46;
+            
+            --danger-bg: #fee2e2;
+            --danger-border: #ef4444;
+            --danger-text: #991b1b;
         }
-        
-        * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); padding: 0; margin: 0; min-height: 100vh; }
-        
-        /* ======== TELAS DE LOGIN / RECUPERAÇÃO ======== */
-        .login-overlay {
+
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg-body); color: var(--text-dark); margin: 0; padding: 0; }
+
+        /* Loader Overlay */
+        #loader {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(31, 41, 55, 0.45); display: flex; align-items: center; justify-content: center;
-            z-index: 9999; backdrop-filter: blur(6px);
+            background: rgba(255,255,255,0.9); display: none; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
         }
-        .login-box {
-            background: var(--card-bg); padding: 36px 32px; border-radius: var(--radius-card);
-            box-shadow: 0 8px 30px rgba(0,0,0,0.12); width: 90%; max-width: 360px; text-align: center;
-        }
-        .login-icon {
-            width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px;
-            background: rgba(47, 111, 237, 0.12); display: flex; align-items: center;
-            justify-content: center; font-size: 1.6em;
-        }
-        .login-sub { font-size: 0.85em; color: #718096; margin: -12px 0 24px; }
-        .login-box h2 { display: block; text-align: center; margin-bottom: 6px; }
-        .login-box input { width: 100%; margin-bottom: 15px; }
-        .login-link { margin-top: 22px; font-size: 0.85em; cursor: pointer; color: var(--secondary); font-weight: 600; }
-        .login-trust {
-            display: flex; align-items: center; justify-content: center; gap: 6px;
-            margin-top: 22px; padding-top: 14px; border-top: 1px solid #edf2f7;
-            font-size: 0.75em; color: #a0aec0;
-        }
-        
-        /* Novo Container para a Senha */
-        .password-container { position: relative; width: 100%; margin-bottom: 15px; }
-        .password-container input { width: 100%; margin-bottom: 0; padding-right: 45px; } /* Espaço para o ícone não encostar no texto */
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid var(--primary-navy); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-        .toggle-password { 
-            position: absolute; 
-            right: 12px; 
-            top: 50%; /* Centraliza perfeitamente na vertical */
-            transform: translateY(-50%);
-            cursor: pointer; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center;
-            color: #718096; /* Cor cinza do ícone */
-            transition: color 0.3s;
-        }
+        /* Login Screen */
+        #login-screen { display: flex; justify-content: center; align-items: center; height: 100vh; background-color: var(--primary-navy); }
+        .login-card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 400px; text-align: center; }
+        .login-card h2 { color: var(--primary-navy); margin-top: 0; }
+        .login-card input { width: 100%; margin-bottom: 15px; padding: 12px; border: 1px solid var(--border-color); border-radius: 5px; }
+        .login-card button { width: 100%; padding: 12px; font-size: 16px; }
 
-        .toggle-password:hover {
-            color: var(--secondary); /* Fica azulzinho ao passar o mouse */
-        }
+        /* Header */
+        header { background-color: var(--primary-navy); color: white; padding: 15px 40px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+        .header-left h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: 0.5px;}
+        .header-left .subtitle { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+        .header-right { display: flex; align-items: center; gap: 15px; font-size: 14px; }
 
-        .login-box button { width: 100%; background: var(--secondary); font-size: 1em; padding: 13px; margin-top: 5px; }
-        
-        #app-wrapper { padding: 20px; transition: filter 0.3s ease; }
-        .is-blurred { filter: blur(10px); pointer-events: none; user-select: none; overflow: hidden; height: 100vh;}
-        /* ============================================== */
+        #app-screen { display: none; } /* Hidden by default */
 
-        .container { max-width: 1000px; margin: 0 auto; }
-        
-        h1 { color: var(--primary); font-weight: 800; text-align: center; margin-bottom: 0; letter-spacing: -0.5px; }
-        h2 { color: var(--primary); font-size: 1.4em; margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
-        
-        /* Cabeçalho Topo */
-        .header-main { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 30px; gap: 15px; }
-        .user-panel { display: none; align-items: center; gap: 10px; background: white; padding: 8px 16px; border-radius: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
-        
-        #status-salvamento {
-            font-size: 0.9em; font-weight: 700; color: var(--success);
-            background: #f8fafc; padding: 8px 16px; border-radius: 20px;
-            border: 1px solid #e2e8f0; transition: all 0.3s ease; display: none;
-        }
+        .container { max-width: 1280px; margin: 25px auto; padding: 0 20px; }
+        .card { background: var(--card-bg); padding: 24px; border-radius: 8px; border: 1px solid var(--border-color); box-shadow: 0 2px 4px rgba(0,0,0,0.04); margin-bottom: 25px; }
+        .card-header { border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;}
+        .card-header h2 { margin: 0; color: var(--primary-navy); font-size: 18px; }
 
-        .card { background: var(--card-bg); padding: 25px; border-radius: var(--radius-card); box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 20px; border: 1px solid #edf2f7; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
-        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-        
-        .form-group { display: flex; flex-direction: column; margin-bottom: 10px; }
-        label { font-size: 0.85em; font-weight: 700; margin-bottom: 8px; color: #718096; text-transform: uppercase; }
-        input, select { padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.95em; background: #f8fafc; transition: all 0.2s; }
-        input:focus, select:focus { border-color: var(--secondary); outline: none; background: #fff; box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.15); }
-        
-        button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border: none; border-radius: var(--radius-btn); cursor: pointer; font-weight: 600; color: white; font-size: 0.95em; transition: all 0.15s ease; }
-        button:hover { filter: brightness(1.05); }
-        button:active { transform: scale(0.98); }
-        
-        .btn-add { background: var(--secondary); width: 100%; margin-top: 15px; padding: 14px; }
-        .btn-delete { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 6px 12px; font-size: 0.85em; border-radius: 8px; }
-        .btn-delete:hover { background: var(--danger); color: white; }
-        .btn-print { background: #6b7280; padding: 6px 12px; }
-        .btn-logout { background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 6px 12px; font-size: 0.85em; }
-        .btn-logout:hover { background: var(--danger); color: white; }
-        
-        .btn-status { padding: 6px 14px; font-size: 0.85em; border-radius: 20px; }
-        .status-pago { background-color: rgba(22, 163, 148, 0.12); color: var(--success); border: 1px solid var(--success); }
-        .status-pendente { background-color: rgba(217, 140, 10, 0.12); color: var(--warning); border: 1px solid var(--warning); }
-        
-        .resumo-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
-        .mini-card { padding: 15px; border-radius: 12px; background: #f8fafc; }
-        .mini-card.restante { background: rgba(224, 41, 79, 0.06); }
-        .mini-card p { margin: 0; font-size: 0.8em; color: #718096; font-weight: bold; text-transform: uppercase; }
-        .mini-card h4 { margin: 5px 0 0 0; font-size: 1.25em; color: var(--primary); font-weight: 600; }
+        /* Form */
+        .form-row { display: flex; flex-wrap: wrap; gap: 15px; align-items: flex-end; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; flex: 1; min-width: 150px;}
+        .form-group label { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-dark); }
+        input, select { padding: 9px 12px; border: 1px solid var(--border-color); border-radius: 5px; font-size: 14px; outline: none; transition: border-color 0.2s; }
+        input:focus, select:focus { border-color: var(--primary-navy); }
 
-        .lista-contas { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-        .conta-card { display: flex; align-items: center; gap: 14px; background: #f8fafc; border: 1px solid #edf2f7; border-radius: 14px; padding: 13px 16px; transition: background 0.15s; }
-        .conta-card:hover { background: #eef2f7; }
-        .conta-card.paga { opacity: 0.65; }
-        .conta-icone { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.1em; }
-        .conta-icone.pago { background: rgba(22, 163, 148, 0.14); }
-        .conta-icone.pendente { background: rgba(217, 140, 10, 0.14); }
-        .conta-icone.vencido { background: rgba(224, 41, 79, 0.14); }
-        .conta-info { flex: 1; min-width: 0; }
-        .conta-desc { font-weight: 600; font-size: 0.95em; margin: 0; cursor: pointer; }
-        .conta-desc.paga { text-decoration: line-through; color: #a0aec0; }
-        .conta-sub { font-size: 0.8em; color: #718096; margin: 3px 0 0; }
-        .conta-valor-wrap { text-align: right; }
-        .conta-valor { font-weight: 600; font-size: 0.95em; margin: 0; cursor: pointer; }
-        .conta-valor.paga { text-decoration: line-through; color: #a0aec0; }
-        .conta-badge { font-size: 0.72em; font-weight: 700; padding: 2px 10px; border-radius: 20px; display: inline-block; margin-top: 4px; cursor: pointer; border: none; }
-        .conta-badge.pago { background: rgba(22, 163, 148, 0.14); color: var(--success); }
-        .conta-badge.pendente { background: rgba(217, 140, 10, 0.14); color: var(--warning); }
-        .conta-badge.vencido { background: rgba(224, 41, 79, 0.14); color: var(--danger); }
-        .conta-acoes { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-        .conta-excluir { background: transparent; color: #cbd5e0; border: none; padding: 6px; font-size: 1em; box-shadow: none; }
-        .conta-excluir:hover { color: var(--danger); background: transparent; filter: none; }
-        
-        .badge { background: #e2e8f0; padding: 4px 10px; border-radius: 30px; font-size: 0.75em; font-weight: 700; color: #4a5568; white-space: nowrap; }
-        .chart-container { position: relative; height: 35vh; width: 100%; }
-        
-        .header-tabela { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
-        .filtro-group { display: flex; gap: 10px; align-items: center; }
-        .filtro-box { display: flex; align-items: center; gap: 5px; background: #f8fafc; padding: 6px 12px; border-radius: 30px; border: 2px solid #e2e8f0; }
-        .filtro-box select { border: none; background: transparent; padding: 0; font-weight: bold; color: var(--primary); cursor: pointer; }
-        .filtro-box select:focus { box-shadow: none; }
-        
-        .rodape-info { text-align: right; margin-top: 15px; padding-top: 15px; border-top: 1px dashed #e2e8f0; font-size: 0.9em; color: #718096; line-height: 1.6; }
+        /* Botões */
+        .btn { padding: 9px 16px; border-radius: 5px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; transition: background-color 0.2s; }
+        .btn-primary { background-color: var(--primary-navy); color: white; }
+        .btn-primary:hover { background-color: var(--primary-navy-hover); }
+        .btn-accent { background-color: var(--accent-blue); color: white; }
+        .btn-success { background-color: #059669; color: white; }
+        .btn-danger { background-color: #dc2626; color: white; }
+        .btn-danger:hover { background-color: #b91c1c; }
 
-        /* ======== CONFIGURAÇÕES DE IMPRESSÃO ======== */
-        @media print {
-            .login-overlay, #modal-recuperacao, #modal-redefinir { display: none !important; }
-            #app-wrapper { filter: none !important; height: auto !important; overflow: visible !important; padding: 0 !important; }
-            button:not(.btn-status) { display: none !important; } 
-            .user-panel, #status-salvamento { display: none !important; }
-            input, select { border: none !important; background: transparent !important; padding: 0 !important; color: black !important; font-weight: bold; -webkit-appearance: none; appearance: none; }
-            body { background: white !important; color: black !important; }
-            .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; margin-bottom: 15px; }
-            .chart-container { break-inside: avoid; }
-        }
-        /* ======== TELA DE PLANOS ======== */
-        .planos-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(43, 58, 74, 0.85); display: none; align-items: center; justify-content: center;
-            z-index: 10000; backdrop-filter: blur(5px); overflow-y: auto; padding: 20px;
-        }
-        .planos-container {
-            background: var(--bg); padding: 30px; border-radius: var(--radius-card);
-            width: 100%; max-width: 900px; text-align: center; position: relative;
-        }
-        .planos-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 25px;
-        }
-        .plano-card {
-            background: white; padding: 25px; border-radius: 12px; border: 2px solid #e2e8f0;
-            transition: transform 0.3s, border-color 0.3s; display: flex; flex-direction: column;
-        }
-        .plano-card:hover { transform: translateY(-5px); border-color: var(--secondary); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
-        .plano-card.destaque { border-color: var(--success); position: relative; transform: scale(1.03); }
-        .plano-card.destaque::before {
-            content: 'Mais Popular'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-            background: var(--success); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; font-weight: bold;
-        }
-        .plano-preco { font-size: 2em; font-weight: 800; color: var(--primary); margin: 15px 0; }
-        .plano-mes { font-size: 0.4em; color: #718096; font-weight: normal; }
-        .btn-assinar { background: var(--primary); margin-top: auto; padding: 12px; width: 100%; }
-        .plano-card.destaque .btn-assinar { background: var(--success); }
-        .btn-fechar-planos {
-            position: absolute; top: 15px; right: 15px; background: transparent; color: var(--danger);
-            border: none; font-size: 1.5em; cursor: pointer; padding: 0; box-shadow: none;
-        }
-        .btn-fechar-planos:hover { transform: scale(1.1); }
+        /* Tabelas */
+        .table-scroll { max-height: 400px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 5px; } /* Ajuste de 20 prestadores na visão inicial */
+        table { width: 100%; border-collapse: collapse; background: white; }
+        th { background-color: #f1f5f9; color: var(--primary-navy); font-weight: 700; font-size: 13px; padding: 12px 10px; border-bottom: 1px solid var(--border-color); text-align: left; position: sticky; top: 0; z-index: 1;}
+        td { padding: 8px 10px; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        tbody tr:nth-child(even) { background-color: #f8fafc; }
+
+        /* Resumo */
+        .resumo-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 25px; }
+        .resumo-card { padding: 20px; border-radius: 8px; border-left: 6px solid; }
+        .resumo-card.devido { background-color: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+        .resumo-card.pago { background-color: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+        
+        .toolbar-export { display: flex; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color); flex-wrap: wrap; }
+
+        /* Campos Extras do Prestador */
+        .dados-extras-box { display: none; background: #f8fafc; padding: 15px; border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 20px; }
+        
+        /* --- PAINEL DE ALERTAS DE VENCIMENTO --- */
+        .box-alertas { background: #fffbeb; border: 1px solid #fde68a; padding: 15px 20px; border-radius: 8px; margin-bottom: 25px; display: none; }
+        .box-alertas h3 { margin-top: 0; color: #b45309; font-size: 16px; margin-bottom: 12px; }
+        .alerta-item { padding: 10px 12px; margin-bottom: 8px; border-radius: 5px; font-size: 14px; background: white; }
+        .alerta-item.warning { border-left: 4px solid #d97706; color: #92400e; }
+        .alerta-item.danger { background: #fee2e2; border-left: 4px solid #ef4444; color: #991b1b; }
+
+        /* Modal Exportar */
+        #modalExport { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+        .modal-content h3 { margin-top: 0; color: var(--primary-navy); }
+        .checkbox-list { margin: 15px 0; border: 1px solid #cbd5e1; padding: 10px; border-radius: 5px; max-height: 250px; overflow-y: auto; }
+        .checkbox-list label { display: block; padding: 5px 0; cursor: pointer; border-bottom: 1px solid #eee; }
     </style>
 </head>
 <body>
 
+<div id="loader">
+    <div class="spinner"></div>
+    <h3 id="loaderText" style="color: var(--primary-navy); margin-top: 15px;">Sincronizando...</h3>
+</div>
+
 <!-- TELA DE LOGIN -->
-<div id="login-overlay" class="login-overlay">
-    <div class="login-box">
-        <div class="login-icon">💰</div>
-        <h2>Bem-vindo de volta</h2>
-        <p class="login-sub">Entre para ver as contas da família</p>
-        <input type="text" id="inp-user" placeholder="Usuário" onkeydown="if(event.key==='Enter') document.getElementById('inp-pass').focus();">
-        
-        <!-- Input de senha modificado com o olhinho -->
-        <!-- Input de senha modificado com ícone SVG profissional -->
-        <div class="password-container">
-            <input type="password" id="inp-pass" placeholder="Senha" onkeydown="if(event.key==='Enter') fazerLogin();">
-            <span class="toggle-password" onclick="alternarSenha()" id="icone-senha" title="Mostrar/Ocultar senha">
-                <!-- Desenho do olho aberto (SVG) -->
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-            </span>
+<div id="login-screen">
+    <div class="login-card">
+        <h2>Acesso ao Sistema</h2>
+        <form onsubmit="realizarLogin(event)">
+            <input type="text" id="loginUser" placeholder="Usuário" required>
+            <input type="password" id="loginPass" placeholder="Senha" required>
+            <button type="submit" class="btn btn-primary">Entrar</button>
+        </form>
+    </div>
+</div>
+
+<!-- TELA PRINCIPAL DO SISTEMA -->
+<div id="app-screen">
+    <header>
+        <div class="header-left">
+            <h1>Sistema Integrado de Contratos e Empenhos</h1>
+            <div class="subtitle">Gestão Executiva | Banco de Dados em Nuvem</div>
         </div>
-
-        <button id="btn-login" onclick="fazerLogin()">Entrar no sistema</button>
-        <p id="msg-login" style="color: var(--danger); font-size: 0.9em; margin-top: 15px; font-weight: bold;"></p>
-        <p class="login-link" onclick="abrirModalRecuperacao()">Esqueci minha senha</p>
-        <div class="login-trust">🔒 Conexão segura</div>
-    </div>
-</div>
-
-<!-- TELA DE RECUPERAÇÃO DE SENHA -->
-<div id="modal-recuperacao" class="login-overlay" style="display: none;">
-    <div class="login-box">
-        <h2>Recuperar Senha</h2>
-        <p style="font-size: 0.9em; color: #718096; margin-bottom: 20px;">Digite seus dados para receber as instruções.</p>
-        <input type="email" id="rec-email" placeholder="Seu E-mail" onkeydown="if(event.key==='Enter') solicitarRecuperacao();">
-        <input type="text" id="rec-cpf" placeholder="Seu CPF (Somente números)" onkeydown="if(event.key==='Enter') solicitarRecuperacao();">
-        <button onclick="solicitarRecuperacao()" id="btn-recuperar">Enviar Solicitação</button>
-        <button onclick="fecharModalRecuperacao()" style="background: transparent; color: #718096; margin-top: 10px; box-shadow: none; border: 1px solid #e2e8f0;">Voltar ao Login</button>
-        <p id="msg-rec" style="font-size: 0.9em; margin-top: 15px; font-weight: bold;"></p>
-    </div>
-</div>
-
-<!-- TELA DE REDEFINIÇÃO DE SENHA (passo 2, após receber o código por e-mail) -->
-<div id="modal-redefinir" class="login-overlay" style="display: none;">
-    <div class="login-box">
-        <h2>Digite o Código</h2>
-        <p style="font-size: 0.9em; color: #718096; margin-bottom: 20px;">Enviamos um código de 6 dígitos para o seu e-mail. Ele vale por 15 minutos.</p>
-        <input type="text" id="reset-codigo" placeholder="Código de 6 dígitos" maxlength="6" inputmode="numeric" onkeydown="if(event.key==='Enter') document.getElementById('reset-nova-senha').focus();">
-        <input type="password" id="reset-nova-senha" placeholder="Nova senha (mín. 6 caracteres)" maxlength="60" onkeydown="if(event.key==='Enter') confirmarRedefinicao();">
-        <button onclick="confirmarRedefinicao()" id="btn-redefinir">Confirmar Nova Senha</button>
-        <button onclick="fecharModalRedefinir()" style="background: transparent; color: #718096; margin-top: 10px; box-shadow: none; border: 1px solid #e2e8f0;">Voltar ao Login</button>
-        <p id="msg-redefinir" style="font-size: 0.9em; margin-top: 15px; font-weight: bold;"></p>
-    </div>
-</div>
-
-<!-- TELA DE ASSINATURA -->
-<div id="planos-overlay" class="planos-overlay">
-    <div class="planos-container">
-        <button class="btn-fechar-planos" onclick="fecharPlanos()">✖</button>
-        <h2>🚀 Escolha seu Plano</h2>
-        <p style="color: #718096;">O seu mês de teste grátis será ativado automaticamente na primeira assinatura.</p>
-        
-        <div class="planos-grid">
-            <div class="plano-card">
-                <h3>Mensal</h3>
-                <div class="plano-preco">R$ 9,99<span class="plano-mes">/mês</span></div>
-                <p style="font-size: 0.85em; color: #718096; margin-bottom: 20px;">Acesso completo com renovação a cada mês.</p>
-                <button class="btn-assinar" onclick="iniciarAssinatura('mensal')">Assinar Mensal</button>
-            </div>
-            
-            <div class="plano-card">
-                <h3>Trimestral</h3>
-                <div class="plano-preco">R$ 26,90<span class="plano-mes">/trimestre</span></div>
-                <p style="font-size: 0.85em; color: #718096; margin-bottom: 20px;">~ R$ 8,96/mês. Economize 10%.</p>
-                <button class="btn-assinar" onclick="iniciarAssinatura('trimestral')">Assinar Trimestral</button>
-            </div>
-
-            <div class="plano-card destaque">
-                <h3>Anual</h3>
-                <div class="plano-preco">R$ 89,90<span class="plano-mes">/ano</span></div>
-                <p style="font-size: 0.85em; color: #718096; margin-bottom: 20px;">~ R$ 7,49/mês. Nosso plano com melhor custo-benefício (25% off).</p>
-                <button class="btn-assinar" onclick="iniciarAssinatura('anual')">Assinar Anual</button>
-            </div>
-
-            <div class="plano-card">
-                <h3>Vitalício</h3>
-                <div class="plano-preco">R$ 199,90<span class="plano-mes"> único</span></div>
-                <p style="font-size: 0.85em; color: #718096; margin-bottom: 20px;">Pague apenas uma vez e tenha acesso para sempre.</p>
-                <button class="btn-assinar" onclick="iniciarAssinatura('vitalicio')">Comprar Acesso</button>
-            </div>
+        <div class="header-right">
+            <span>Usuário: <strong id="lblNomeUsuario"></strong> | Empresa: <strong id="lblEmpresa"></strong></span>
+            <button class="btn btn-danger" style="padding: 5px 10px;" onclick="fazerLogout()">Sair</button>
         </div>
-        <!-- Pulei o semestral no HTML para não poluir muito a tela, mas você pode adicioná-lo copiando um bloco acima se desejar -->
-    </div>
-</div>
-
-<div id="app-wrapper" class="is-blurred">
+    </header>
+<div class="container">
+    
     <div class="container">
         
-        <!-- CABEÇALHO COM NOME DO USUÁRIO E LOGOUT -->
-        <div class="header-main">
-            <h1>Controle Financeiro</h1>
-            <div style="display: flex; align-items: center; gap: 15px;">
-                <div id="user-info" class="user-panel">
-                    <span style="font-size: 1.2em;">👤</span>
-                    <span id="display-username" style="font-weight: 800; color: var(--primary);">Usuário</span>
-                    <button class="btn-print" style="background: var(--warning); color: #fff;" onclick="abrirPlanos()">⭐ Premium</button>
-                    <button class="btn-logout" onclick="fazerLogout()">Sair</button>
-                </div>
-                <div id="status-salvamento">✔️ Sincronizado</div>
-            </div>
+        <!-- PAINEL DE ALERTAS -->
+        <div id="painelAlertas" class="box-alertas">
+            <h3>⚠️ Alertas de Vencimento de Contratos</h3>
+            <div id="listaAlertas"></div>
         </div>
-
-        <div class="card" style="background: #f8fafc; border-left: 4px solid var(--secondary);">
-            <div class="header-tabela" style="margin-bottom: 0;">
-                <h2 style="margin: 0;">📅 Competência Atual</h2>
-                <div class="filtro-group">
-                    <div class="filtro-box" style="background: white;">
-                        <label>Mês:</label>
-                        <select id="filtro-mes-view" onchange="sincronizarFiltros(this, 'mes')"></select>
+        <!-- CADASTRO PRESTADORES -->
+        <div class="card">
+            <div class="card-header">
+                <h2>1. Gestão de Prestadores</h2>
+                <button class="btn btn-success" onclick="abrirModalExportAll()">📊 Baixar Excel Geral (Todos)</button>
+            </div>
+            <form id="formPrestador" onsubmit="salvarPrestador(event)">
+                <input type="hidden" id="prestadorId">
+                <div class="form-row">
+                    <div class="form-group" style="flex: 2;">
+                        <label>Nome do Prestador / Laboratório</label>
+                        <input type="text" id="nome" required placeholder="Ex: Laboratório Central">
                     </div>
-                    <div class="filtro-box" style="background: white;">
-                        <label>Ano:</label>
-                        <select id="filtro-ano-view" onchange="sincronizarFiltros(this, 'ano')"></select>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Valor Mensal Previsto (R$)</label>
+                        <input type="number" id="valorFixo" step="0.01" required placeholder="0,00">
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Salvar no Banco</button>
                     </div>
                 </div>
-            </div>
-        </div>
-
-        <div class="card">
-            <h2>💰 Entrada de Rendas - <span id="label-mes-renda" style="color: var(--secondary);">Mês/Ano</span></h2>
-            <div class="grid grid-4">
-                <div class="form-group"><label>Minha Renda</label><input type="number" id="renda-minha" value="0" oninput="atualizarDashboard(); autoSalvar();"></div>
-                <div class="form-group"><label>Renda Cônjuge</label><input type="number" id="renda-esposa" value="0" oninput="atualizarDashboard(); autoSalvar();"></div>
-                <div class="form-group"><label>Meus Extras</label><input type="number" id="extra-meu" value="0" oninput="atualizarDashboard(); autoSalvar();"></div>
-                <div class="form-group"><label>Extras Cônjuge</label><input type="number" id="extra-esposa" value="0" oninput="atualizarDashboard(); autoSalvar();"></div>
-            </div>
-            <h3 style="text-align: right; color: var(--success); margin-top: 20px;">Renda Total: <span id="renda-total-display">R$ 0,00</span></h3>
-        </div>
-
-        <div class="card">
-            <h2>🛍️ Cadastrar Conta / Parcelamento</h2>
-            <div class="grid">
-                <div class="form-group" style="grid-column: span 2;">
-                    <label>Descrição da Conta</label>
-                    <input type="text" id="desc-conta" maxlength="60" placeholder="Ex: Cartão, Financiamento...">
-                </div>
-                <div class="form-group">
-                    <label>Valor da Parcela (R$)</label>
-                    <input type="number" id="valor-conta" placeholder="0.00">
-                </div>
-            </div>
-            <div class="grid" style="margin-top: 15px;">
-                <div class="form-group"><label>Vencimento (Dia)</label><input type="number" id="vencimento-conta" min="1" max="31"></div>
-                
-                <div class="form-group"><label>Mês Inicial</label><select id="mes-base"></select></div>
-                <div class="form-group"><label>Ano Inicial</label><select id="ano-base"></select></div>
-
-                <div class="form-group"><label>Parcela Inicial</label><input type="number" id="parcela-atual" min="1" value="1"></div>
-                <div class="form-group"><label>Total Parcelas</label><input type="number" id="total-parcelas" min="1" value="1"></div>
-            </div>
-            <button class="btn-add" onclick="adicionarConta()">✨ Adicionar ao Planejamento</button>
-        </div>
-
-        <div class="card">
-            <div class="header-tabela">
-                <h2>📋 Extrato de Contas</h2>
-                <div class="filtro-group">
-                    <div class="filtro-box"><select id="filtro-mes-extrato" onchange="sincronizarFiltros(this, 'mes')"></select></div>
-                    <div class="filtro-box"><select id="filtro-ano-extrato" onchange="sincronizarFiltros(this, 'ano')"></select></div>
-                    <button class="btn-print" onclick="window.print()" style="margin-left: 10px;">🖨️ Imprimir</button>
-                </div>
-            </div>
+            </form>
             
-            <div class="resumo-cards">
-                <div class="mini-card total"><p>Total do Mês</p><h4 id="resumo-total">R$ 0,00</h4></div>
-                <div class="mini-card pago"><p>Já Pago</p><h4 id="resumo-pago" style="color: var(--success);">R$ 0,00</h4></div>
-                <div class="mini-card restante"><p>Restante a Pagar</p><h4 id="resumo-restante" style="color: var(--danger);">R$ 0,00</h4></div>
-            </div>
-            
-            <div style="overflow-x:auto;">
-                <div id="tabela-contas" class="lista-contas"></div>
-                <div id="rodape-saldo-parcial" class="rodape-info"></div>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>Prestador</th><th>Valor Mensal</th><th style="width: 160px;">Ações</th></tr></thead>
+                    <tbody id="tbodyPrestadores"></tbody>
+                </table>
             </div>
         </div>
 
+        <!-- CONTROLE MENSAL -->
         <div class="card">
-            <h2>📈 Projeção Anual de Sobra (<span id="label-ano-grafico"></span>)</h2>
-            <div class="chart-container"><canvas id="graficoSobra"></canvas></div>
+            <div class="card-header">
+                <h2>2. Execução Orçamentária e Empenhos</h2>
+                <button class="btn btn-accent" id="btnSalvarTabela" onclick="salvarTabelaNoBanco()" style="display:none;">☁️ Salvar Alterações no Banco</button>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group" style="min-width: 250px;">
+                    <label>Selecione o Prestador:</label>
+                    <select id="selectPrestadorControl" onchange="carregarControleMensal()">
+                        <option value="">-- Aguardando dados --</option>
+                    </select>
+                </div>
+                <div class="form-group" style="width: 140px; flex: none;">
+                    <label>Ano Exercício:</label>
+                    <input type="number" id="anoReferencia" value="2026" onchange="carregarControleMensal()">
+                </div>
+            </div>
+
+            <!-- Campos Extras do Prestador (Editáveis) -->
+            <div class="dados-extras-box" id="boxDadosExtras">
+                <div class="form-row" style="margin-bottom:0;">
+                    <div class="form-group"><label>CNPJ</label>
+                        <input type="text" id="extCnpj" placeholder="00.000.000/0000-00" oninput="mascaraCNPJ(this)" onchange="autoSalvarPrestadorExtras()">
+                    </div>
+                    <div class="form-group"><label>Nº Protocolo</label>
+                        <input type="text" id="extProtocolo" placeholder="Ex: PRT-2026-001" onchange="autoSalvarPrestadorExtras()">
+                    </div>
+                    <div class="form-group"><label>Valor do Contrato (R$)</label>
+                        <input type="number" step="0.01" id="extValorCont" placeholder="0,00" onchange="autoSalvarPrestadorExtras()">
+                    </div>
+                    <div class="form-group"><label>Data Início (Vigência)</label>
+                        <input type="date" id="extDataIni" onchange="autoSalvarPrestadorExtras()">
+                    </div>
+                    <div class="form-group"><label>Data Fim (Vencimento)</label>
+                        <input type="date" id="extDataFim" onchange="autoSalvarPrestadorExtras()">
+                    </div>
+                </div>
+                <small style="color: var(--text-muted); display: block; margin-top: 5px;">* Alterações nestes campos são salvas automaticamente no banco de dados.</small>
+            </div>
+
+            <table id="tabelaControleMensal" style="display: none;">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">Mês</th>
+                        <th style="width: 120px;">Valor (R$)</th>
+                        <th style="width: 135px;">Solic. Empenho</th>
+                        <th style="width: 110px;">Despesa Nº</th>
+                        <th>Empenho</th>
+                        <th style="width: 135px;">Envio SEFAZ</th>
+                        <th style="width: 135px;">Pagamento</th>
+                    </tr>
+                </thead>
+                <tbody id="bodyControle"></tbody>
+            </table>
+
+            <!-- RESUMO FINANCEIRO -->
+            <div id="painelRelatorio" style="display: none;">
+                <div class="resumo-container">
+                    <div class="resumo-card devido">
+                        <div class="titulo">Saldo Devido (Pendente)</div>
+                        <div class="valor" id="totalDevidoTexto">R$ 0,00</div>
+                    </div>
+                    <div class="resumo-card pago">
+                        <div class="titulo">Total Liquidado (Pago)</div>
+                        <div class="valor" id="totalPagoTexto">R$ 0,00</div>
+                    </div>
+                </div>
+
+                <div class="toolbar-export">
+                    <button type="button" class="btn btn-success" onclick="exportarExcelIndividual()">Baixar Excel Atual (.xlsx)</button>
+                    <button type="button" class="btn btn-danger" onclick="exportarPDFHtml()">Gerar Relatório PDF</button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
 
-<script>
-    // URL DO SEU APPS SCRIPT AQUI ==========================
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyxVE7_kwzn6ehSlUe943czGKa8B2QTh9ECjUH8J_WFeYMZOaGZzOhV0V2Vo_HXjdg/exec'; 
-    // ======================================================
-    
-    let sessionUser = "", sessionPass = "";
-    let appData = { rendas: {}, contas: [] };
-    
-    const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-    const mesesCurtos = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-    
-    let anoAtualSistema = new Date().getFullYear();
-    let mesAtualSistema = new Date().getMonth();
-    let meuGrafico = null;
-    let temporizadorSalvamento = null;
+<!-- Modal Exportar Todos -->
+<div id="modalExport">
+    <div class="modal-content">
+        <h3>Exportar Relatório Excel (.xlsx)</h3>
+        <p>Selecione os prestadores que deseja incluir no relatório:</p>
+        <div style="margin-bottom: 10px;">
+            <button class="btn btn-accent" style="padding: 5px 10px; font-size:12px;" onclick="marcarTodosExport(true)">Marcar Todos</button>
+            <button class="btn" style="padding: 5px 10px; font-size:12px;" onclick="marcarTodosExport(false)">Desmarcar Todos</button>
+        </div>
+        <div class="checkbox-list" id="listaPrestadoresExport"></div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 15px;">
+            <button class="btn btn-success" onclick="gerarExcelGeral()" style="flex:1;">Gerar Planilha</button>
+            <button class="btn btn-danger" onclick="fecharModalExport()" style="flex:1;">Cancelar</button>
+        </div>
+    </div>
+</div>
 
-    // Escapa caracteres HTML antes de inserir texto do usuário via innerHTML,
-    // evitando XSS armazenado (ex: alguém digitar <script> na descrição de uma conta).
-    function escapeHtml(texto) {
-        return String(texto)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
+<!-- CONTAINER INVISÍVEL PARA GERAR O PDF -->
+<div id="pdfArea" style="position: absolute; top: -10000px; left: -10000px; width: 1000px; background: white;"></div>
+
+<script>
+    // === COLOQUE AQUI SUA NOVA URL DO WEB APP APÓS ATUALIZAR O APP SCRIPT ===
+    const API_URL = "https://script.google.com/macros/s/AKfycbzgOfrxqE0jld2J26oDC4D14CSYMyzvUjQjvYsbp2MT7w7IolyGOF-W-0PpDy3fCGqN/exec"; 
+
+    const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    
+    let currentUser = null;
+    let db_prestadores = [];
+    let db_controles = {};
+    let dadosAlterados = false;
+
+    // --- CORREÇÃO DE GRAVAÇÃO (ver comentários abaixo) ---
+    // Antes existia UM único "autoSaveTimeout" global e o salvamento lia o
+    // prestador/ano SELECIONADOS NO MOMENTO EM QUE O TIMER DISPARAVA (e não no
+    // momento em que o campo foi editado). Se o usuário trocasse de prestador
+    // ou de ano antes do timer disparar, a alteração feita ficava "perdida":
+    // o timer disparava e salvava os dados do prestador/ano ATUAL na tela
+    // (não o que foi editado). Isso explica o "às vezes salva, às vezes não".
+    //
+    // Agora cada "chave" (prestadorId-ano) tem seu próprio timer, e o valor
+    // salvo é sempre o da chave que foi realmente editada.
+    let autoSaveTimers = {};      // { chave: timeoutId }
+    let chaveAtual = null;        // chave (prestadorId-ano) exibida na tela agora
+
+    // Fila de gravações: garante que nunca existam duas requisições de
+    // escrita (saveControles/savePrestador/deletePrestador) em andamento ao
+    // mesmo tempo. O Apps Script usa um Lock único por planilha; disparar
+    // requisições em paralelo faz uma delas estourar o tempo de espera do
+    // Lock e falhar silenciosamente. Enfileirando, cada gravação só começa
+    // depois que a anterior termina.
+    let writeChain = Promise.resolve();
+    function enqueueWrite(payload) {
+        const resultado = writeChain.then(() => fetchAPI(payload));
+        writeChain = resultado.catch(() => {}); // erro não trava a fila
+        return resultado;
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-        const selectsMes = ['filtro-mes-view', 'filtro-mes-extrato', 'mes-base'];
-        const selectsAno = ['filtro-ano-view', 'filtro-ano-extrato', 'ano-base'];
-        
-        selectsMes.forEach(id => {
-            let el = document.getElementById(id);
-            meses.forEach((m, idx) => { el.innerHTML += `<option value="${idx}" ${idx === mesAtualSistema ? 'selected' : ''}>${m}</option>`; });
-        });
+// --- FUNÇÕES GERAIS / API (AGORA COM SISTEMA DE RETRY ANTI-FALHA) ---
+    function showLoader(msg) { document.getElementById('loaderText').innerText = msg; document.getElementById('loader').style.display = 'flex'; }
+    function hideLoader() { document.getElementById('loader').style.display = 'none'; }
 
-        selectsAno.forEach(id => {
-            let el = document.getElementById(id);
-            for(let a = anoAtualSistema - 1; a <= anoAtualSistema + 5; a++) {
-                el.innerHTML += `<option value="${a}" ${a === anoAtualSistema ? 'selected' : ''}>${a}</option>`;
+    async function fetchAPI(payload, retries = 3) {
+        if(!API_URL || API_URL.trim() === "") { alert("Defina a URL do Web App."); return null; }
+        
+        for (let i = 0; i < retries; i++) {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload),
+                    redirect: 'follow'
+                });
+                return await response.json();
+            } catch (error) {
+                console.warn(`Tentativa de conexão ${i + 1} falhou. Retentando...`);
+                // Se for a última tentativa, aí sim exibe o erro
+                if (i === retries - 1) {
+                    console.error(error);
+                    alert("A conexão com o banco de dados falhou após várias tentativas. Verifique sua internet ou aguarde alguns minutos.");
+                    return null;
+                }
+                // Aguarda 1,5 segundos antes de tentar novamente para não sobrecarregar
+                await new Promise(res => setTimeout(res, 1500));
             }
-        });
+        }
+    }
+
+
+    // (A lógica de auto-salvamento vive agora em uma única função,
+    // "registrarAlteracao", definida mais abaixo, próxima do resto do
+    // controle mensal. Antes havia DUAS funções com esse mesmo nome nesse
+    // arquivo — em JavaScript a segunda declaração simplesmente sobrescrevia
+    // a primeira, então a de cima nunca era usada; foi removida para evitar
+    // confusão ao dar manutenção.)
+
+    // Avisa o usuário se tentar fechar/recarregar a página com alterações
+    // ainda não confirmadas pelo servidor (dado só na memória do navegador).
+    window.addEventListener('beforeunload', function (e) {
+        const temAutoSavePendente = Object.keys(autoSaveTimers).length > 0;
+        if (dadosAlterados || temAutoSavePendente) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
     });
 
-    // Ícones em formato SVG guardados em texto
-    const iconeOlhoAberto = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
-    const iconeOlhoFechado = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+    // --- MÁSCARA CNPJ ---
+    function mascaraCNPJ(el) {
+        let v = el.value.replace(/\D/g, "");
+        if (v.length > 14) v = v.slice(0, 14);
+        v = v.replace(/^(\d{2})(\d)/, "$1.$2");
+        v = v.replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3");
+        v = v.replace(/\.(\d{3})(\d)/, ".$1/$2");
+        v = v.replace(/(\d{4})(\d)/, "$1-$2");
+        el.value = v;
+    }
 
-    // FUNÇÃO PARA MOSTRAR/ESCONDER SENHA
-    function alternarSenha() {
-        const inputSenha = document.getElementById('inp-pass');
-        const iconeContainer = document.getElementById('icone-senha');
-        
-        if (inputSenha.type === 'password') {
-            inputSenha.type = 'text'; // Mostra a senha
-            iconeContainer.innerHTML = iconeOlhoFechado; // Troca para o olho com o risco
+    // --- AUTENTICAÇÃO ---
+    window.onload = function() {
+        const salvo = localStorage.getItem('sice_user');
+        if(salvo) {
+            currentUser = JSON.parse(salvo);
+            iniciarSistema();
         } else {
-            inputSenha.type = 'password'; // Oculta a senha
-            iconeContainer.innerHTML = iconeOlhoAberto; // Troca para o olho normal
+            document.getElementById('login-screen').style.display = 'flex';
         }
-    }
+    };
 
-    // SISTEMA DE RECUPERAÇÃO DE SENHA
-    function abrirModalRecuperacao() {
-        document.getElementById('login-overlay').style.display = 'none';
-        document.getElementById('modal-recuperacao').style.display = 'flex';
-        document.getElementById('msg-rec').innerText = '';
-    }
-
-    function fecharModalRecuperacao() {
-        document.getElementById('modal-recuperacao').style.display = 'none';
-        document.getElementById('login-overlay').style.display = 'flex';
-    }
-
-    // Guarda email/cpf da solicitação para reusar na etapa de confirmação do código
-    let recEmailAtual = '';
-    let recCpfAtual = '';
-
-    function abrirModalRedefinir() {
-        document.getElementById('modal-recuperacao').style.display = 'none';
-        document.getElementById('modal-redefinir').style.display = 'flex';
-        document.getElementById('msg-redefinir').innerText = '';
-        document.getElementById('reset-codigo').value = '';
-        document.getElementById('reset-nova-senha').value = '';
-    }
-
-    function fecharModalRedefinir() {
-        document.getElementById('modal-redefinir').style.display = 'none';
-        document.getElementById('login-overlay').style.display = 'flex';
-    }
-
-    async function solicitarRecuperacao() {
-        const email = document.getElementById('rec-email').value.trim();
-        const cpf = document.getElementById('rec-cpf').value.replace(/\D/g, '');
-        const msg = document.getElementById('msg-rec');
-        const btn = document.getElementById('btn-recuperar');
-
-        if(!email || !cpf) { 
-            msg.style.color = "var(--danger)";
-            msg.innerText = "Preencha E-mail e CPF!"; 
-            return; 
-        }
-        if(cpf.length !== 11) {
-            msg.style.color = "var(--danger)";
-            msg.innerText = "CPF deve ter 11 números.";
-            return;
-        }
-
-        btn.disabled = true;
-        btn.innerText = "Enviando...";
+    async function realizarLogin(e) {
+        e.preventDefault();
+        showLoader("Autenticando...");
+        const u = document.getElementById('loginUser').value;
+        const p = document.getElementById('loginPass').value;
         
-        try {
-            const response = await fetch(SCRIPT_URL, { 
-                method: 'POST', 
-                body: JSON.stringify({ action: 'recover', email: email, cpf: cpf }) 
-            });
-            const result = await response.json();
-
-            recEmailAtual = email;
-            recCpfAtual = cpf;
-
-            msg.style.color = "var(--success)";
-            msg.innerText = result.message || "Solicitação enviada!";
-            setTimeout(abrirModalRedefinir, 1200);
-        } catch(error) {
-            msg.style.color = "var(--danger)";
-            msg.innerText = "Erro ao enviar solicitação. Verifique sua conexão.";
-        } finally {
-            btn.disabled = false;
-            btn.innerText = "Enviar Solicitação";
+        const res = await fetchAPI({ action: 'login', user: u, pass: p });
+        hideLoader();
+        
+        if(res && res.status === 'success') {
+            currentUser = res.user;
+            localStorage.setItem('sice_user', JSON.stringify(currentUser));
+            iniciarSistema();
+        } else {
+            alert(res.message || "Erro no login");
         }
     }
 
-    async function confirmarRedefinicao() {
-        const codigo = document.getElementById('reset-codigo').value.trim();
-        const novaSenha = document.getElementById('reset-nova-senha').value;
-        const msg = document.getElementById('msg-redefinir');
-        const btn = document.getElementById('btn-redefinir');
-
-        if(!codigo || !novaSenha) {
-            msg.style.color = "var(--danger)";
-            msg.innerText = "Preencha o código e a nova senha.";
-            return;
-        }
-        if(novaSenha.length < 6) {
-            msg.style.color = "var(--danger)";
-            msg.innerText = "A nova senha deve ter pelo menos 6 caracteres.";
-            return;
-        }
-
-        btn.disabled = true;
-        btn.innerText = "Confirmando...";
-
-        try {
-            const response = await fetch(SCRIPT_URL, {
-                method: 'POST',
-                body: JSON.stringify({
-                    action: 'reset',
-                    email: recEmailAtual,
-                    cpf: recCpfAtual,
-                    codigo: codigo,
-                    novaSenha: novaSenha
-                })
-            });
-            const result = await response.json();
-
-            if(result.status === 'success') {
-                msg.style.color = "var(--success)";
-                msg.innerText = result.message;
-                setTimeout(() => {
-                    document.getElementById('modal-redefinir').style.display = 'none';
-                    document.getElementById('login-overlay').style.display = 'flex';
-                }, 1500);
-            } else {
-                msg.style.color = "var(--danger)";
-                msg.innerText = result.message || "Não foi possível redefinir a senha.";
-            }
-        } catch(error) {
-            msg.style.color = "var(--danger)";
-            msg.innerText = "Erro ao confirmar. Verifique sua conexão.";
-        } finally {
-            btn.disabled = false;
-            btn.innerText = "Confirmar Nova Senha";
-        }
-    }
-
-    // LOGOUT
     function fazerLogout() {
-        if(confirm("Deseja realmente sair?")) {
-            sessionUser = ""; 
-            sessionPass = "";
-            appData = { rendas: {}, contas: [] };
+        localStorage.removeItem('sice_user');
+        location.reload();
+    }
+
+    // --- CARREGAMENTO DO SISTEMA ---
+    async function iniciarSistema() {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('app-screen').style.display = 'block';
+        
+        document.getElementById('lblNomeUsuario').innerText = currentUser.nome;
+        document.getElementById('lblEmpresa').innerText = currentUser.empresa;
+
+        showLoader("Carregando Dados da Empresa...");
+        const result = await fetchAPI({ action: 'getData', empresa: currentUser.empresa });
+        if (result) {
+            db_prestadores = result.prestadores || [];
+            db_controles = result.controles || {};
+            renderizarTabelaPrestadores();
+            atualizarSelectPrestadores();
             
-            // Restaura o campo de senha para password ao sair
-            document.getElementById('inp-pass').type = "password"; 
-            document.querySelector('.toggle-password').innerText = "👁️";
-            
-            document.getElementById('inp-pass').value = ""; 
-            
-            document.getElementById('user-info').style.display = 'none';
-            document.getElementById('status-salvamento').style.display = 'none';
-            document.getElementById('app-wrapper').classList.add('is-blurred');
-            document.getElementById('login-overlay').style.display = 'flex';
+            // --- ADICIONE ESTA LINHA AQUI ---
+            verificarVencimentos(); 
         }
+        hideLoader();
     }
 
-    // SISTEMA DE SALVAMENTO AUTOMÁTICO
-    function autoSalvar() {
-        const statusEl = document.getElementById('status-salvamento');
-        statusEl.innerHTML = "⏳ Salvando...";
-        statusEl.style.color = "var(--warning)";
+    // --- CRUD PRESTADORES ---
+    async function salvarPrestador(e) {
+        if(e) e.preventDefault();
+        showLoader("Salvando no banco...");
         
-        clearTimeout(temporizadorSalvamento);
-        
-        temporizadorSalvamento = setTimeout(() => {
-            executarSalvamentoNuvem();
-        }, 1500); 
-    }
+        const idInput = document.getElementById('prestadorId').value;
+        const p = {
+            id: idInput || Date.now().toString(),
+            nome: document.getElementById('nome').value,
+            valor: document.getElementById('valorFixo').value,
+            empresa: currentUser.empresa, // Força amarração
+            cnpj: "", protocolo: "", valor_contrato: "", data_inicio: "", data_fim: "" // Mantém vazios em caso de novo
+        };
 
-    async function executarSalvamentoNuvem() {
-        capturarRendas(); 
-        const statusEl = document.getElementById('status-salvamento');
-
-        try {
-            const response = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'save', user: sessionUser, pass: sessionPass, data: appData }) });
-            const result = await response.json();
-            if(result.status === 'success') {
-                statusEl.innerHTML = "✔️ Sincronizado";
-                statusEl.style.color = "var(--success)";
-            } else { 
-                statusEl.innerHTML = "❌ Erro ao salvar";
-                statusEl.style.color = "var(--danger)"; 
+        // Se estiver editando, mantém os extras que já existiam
+        if(idInput) {
+            const index = db_prestadores.findIndex(x => x.id === idInput);
+            if(index > -1) {
+                p.cnpj = db_prestadores[index].cnpj;
+                p.protocolo = db_prestadores[index].protocolo;
+                p.valor_contrato = db_prestadores[index].valor_contrato;
+                p.data_inicio = db_prestadores[index].data_inicio;
+                p.data_fim = db_prestadores[index].data_fim;
             }
-        } catch(error) { 
-            statusEl.innerHTML = "❌ Sem conexão";
-            statusEl.style.color = "var(--danger)";
-        }
-    }
-
-    function sincronizarFiltros(elemento, tipo) {
-        let valor = parseInt(elemento.value);
-        if (tipo === 'mes') {
-            document.getElementById('filtro-mes-view').value = valor;
-            document.getElementById('filtro-mes-extrato').value = valor;
-            mesAtualSistema = valor;
-        } else {
-            document.getElementById('filtro-ano-view').value = valor;
-            document.getElementById('filtro-ano-extrato').value = valor;
-            anoAtualSistema = valor;
-        }
-        mudarMesCorrente();
-    }
-
-    function chaveCompetencia() { return `${anoAtualSistema}-${mesAtualSistema}`; }
-
-    function mudarMesCorrente() {
-        document.getElementById('label-mes-renda').innerText = `${meses[mesAtualSistema]} de ${anoAtualSistema}`;
-        document.getElementById('label-ano-grafico').innerText = anoAtualSistema;
-        
-        if (!appData.rendas[anoAtualSistema]) appData.rendas[anoAtualSistema] = {};
-        if (!appData.rendas[anoAtualSistema][mesAtualSistema]) {
-            appData.rendas[anoAtualSistema][mesAtualSistema] = { minha: 0, esposa: 0, extraMeu: 0, extraEsposa: 0 };
         }
 
-        let r = appData.rendas[anoAtualSistema][mesAtualSistema];
-        document.getElementById('renda-minha').value = r.minha || 0;
-        document.getElementById('renda-esposa').value = r.esposa || 0;
-        document.getElementById('extra-meu').value = r.extraMeu || 0;
-        document.getElementById('extra-esposa').value = r.extraEsposa || 0;
-
-        atualizarDashboard();
-    }
-
-
-    async function fazerLogin() {
-        // Implementado: toLowerCase() e trim() para tornar o login Case-Insensitive
-        const user = document.getElementById('inp-user').value.trim().toLowerCase();
-        const pass = document.getElementById('inp-pass').value;
-        const msg = document.getElementById('msg-login');
-        const btn = document.getElementById('btn-login');
-
-        if(!user || !pass) { msg.innerText = "Preencha tudo!"; return; }
-        btn.disabled = true; btn.innerText = "Autenticando..."; msg.innerText = "";
-
-        try {
-            const response = await fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify({ action: 'login', user, pass }) });
-            const result = await response.json();
-
-            if(result.status === 'success') {
-                sessionUser = user; sessionPass = pass;
-                
-                // Configura usuário logado no topo
-                document.getElementById('display-username').innerText = user.charAt(0).toUpperCase() + user.slice(1);
-                document.getElementById('user-info').style.display = 'flex';
-                document.getElementById('status-salvamento').style.display = 'block';
-                
-                if(result.data) {
-                    let loadedData = JSON.parse(result.data);
-                    
-                    if(!loadedData.rendas[anoAtualSistema]) {
-                        let novaRenda = {};
-                        novaRenda[anoAtualSistema] = loadedData.rendas;
-                        loadedData.rendas = novaRenda;
-                    }
-                    
-                    if(!loadedData.contas) loadedData.contas = [];
-                    loadedData.contas.forEach(c => {
-                        if(!c.anoBase) c.anoBase = anoAtualSistema;
-                        if(!c.pagas) c.pagas = [];
-                        if(c.pagas.length > 0 && typeof c.pagas[0] === 'number') { c.pagas = c.pagas.map(m => `${c.anoBase}-${m}`); }
-                        if(!c.excecoes) c.excecoes = {};
-                        let novasExcecoes = {};
-                        for (let chave in c.excecoes) {
-                            if (!chave.includes('-')) { novasExcecoes[`${c.anoBase}-${chave}`] = c.excecoes[chave]; } 
-                            else { novasExcecoes[chave] = c.excecoes[chave]; }
-                        }
-                        c.excecoes = novasExcecoes;
-                    });
-                    appData = loadedData;
-                }
-
-                document.getElementById('login-overlay').style.display = 'none';
-                document.getElementById('app-wrapper').classList.remove('is-blurred');
-                mudarMesCorrente();
-            } else if(result.status === 'expired') {
-                // Trial expirado: mostra a tela de planos em vez de um erro genérico de senha
-                msg.innerText = "";
-                document.getElementById('planos-overlay').style.display = 'flex';
+        const res = await enqueueWrite({ action: 'savePrestador', data: p });
+        if (res && res.status === 'success') {
+            if (idInput) {
+                const index = db_prestadores.findIndex(x => x.id === idInput);
+                if(index > -1) db_prestadores[index] = p;
             } else {
-                msg.innerText = result.message || "Credenciais inválidas.";
+                db_prestadores.push(p);
             }
-        } catch(error) { msg.innerText = "Erro de conexão."; } 
-        finally { btn.disabled = false; btn.innerText = "Entrar no Sistema"; }
+            renderizarTabelaPrestadores();
+            atualizarSelectPrestadores();
+            document.getElementById('formPrestador').reset();
+            document.getElementById('prestadorId').value = '';
+            
+            // Recarrega controle se o editado for o ativo
+            if(document.getElementById('selectPrestadorControl').value === p.id) {
+                carregarControleMensal();
+            }
+        }
+        hideLoader();
     }
 
-    function capturarRendas() {
-        if (!appData.rendas[anoAtualSistema]) appData.rendas[anoAtualSistema] = {};
-        if (!appData.rendas[anoAtualSistema][mesAtualSistema]) appData.rendas[anoAtualSistema][mesAtualSistema] = { minha: 0, esposa: 0, extraMeu: 0, extraEsposa: 0 };
-        
-        let r = appData.rendas[anoAtualSistema][mesAtualSistema];
-        r.minha = parseFloat(document.getElementById('renda-minha').value) || 0;
-        r.esposa = parseFloat(document.getElementById('renda-esposa').value) || 0;
-        r.extraMeu = parseFloat(document.getElementById('extra-meu').value) || 0;
-        r.extraEsposa = parseFloat(document.getElementById('extra-esposa').value) || 0;
-        
-        let total = r.minha + r.esposa + r.extraMeu + r.extraEsposa;
-        document.getElementById('renda-total-display').innerText = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        return total;
+    async function autoSalvarPrestadorExtras() {
+        const prestadorId = document.getElementById('selectPrestadorControl').value;
+        if(!prestadorId) return;
+
+        const pIndex = db_prestadores.findIndex(x => x.id === prestadorId);
+        if(pIndex === -1) return;
+
+        // Atualiza a memoria
+        db_prestadores[pIndex].cnpj = document.getElementById('extCnpj').value;
+        db_prestadores[pIndex].protocolo = document.getElementById('extProtocolo').value;
+        db_prestadores[pIndex].valor_contrato = document.getElementById('extValorCont').value;
+        db_prestadores[pIndex].data_inicio = document.getElementById('extDataIni').value;
+        db_prestadores[pIndex].data_fim = document.getElementById('extDataFim').value;
+
+        // Salva silenciosamente (enfileirado para não colidir com o Lock do
+        // Apps Script caso um salvamento da tabela de controles esteja rolando)
+        await enqueueWrite({ action: 'savePrestador', data: db_prestadores[pIndex] });
     }
 
-    function adicionarConta() {
-        let desc = document.getElementById('desc-conta').value;
-        let valor = parseFloat(document.getElementById('valor-conta').value);
-        let venc = parseInt(document.getElementById('vencimento-conta').value);
-        let mesBase = parseInt(document.getElementById('mes-base').value);
-        let anoBase = parseInt(document.getElementById('ano-base').value);
-        let parcelaAtual = parseInt(document.getElementById('parcela-atual').value) || 1;
-        let totalParcelas = parseInt(document.getElementById('total-parcelas').value) || 1;
-
-        if (!desc || isNaN(valor) || isNaN(venc)) { alert("Preencha os dados corretamente!"); return; }
-
-        appData.contas.push({ id: Date.now(), desc, valor, venc, mesBase, anoBase, parcelaAtual, totalParcelas, pagas: [], excecoes: {} });
-        document.getElementById('desc-conta').value = ''; document.getElementById('valor-conta').value = '';
-        atualizarDashboard();
-        autoSalvar(); 
-    }
-
-    function removerConta(id) {
-        if(confirm("Deseja mesmo excluir esta conta permanentemente?")) {
-            appData.contas = appData.contas.filter(c => c.id !== id);
-            atualizarDashboard();
-            autoSalvar(); 
+    function editarPrestador(id) {
+        const p = db_prestadores.find(x => x.id === id.toString());
+        if(p) {
+            document.getElementById('prestadorId').value = p.id;
+            document.getElementById('nome').value = p.nome;
+            document.getElementById('valorFixo').value = p.valor;
+            window.scrollTo(0,0);
         }
     }
 
-    function togglePago(id) {
-        let chave = chaveCompetencia();
-        let conta = appData.contas.find(c => c.id === id);
-        if(!conta.pagas) conta.pagas = [];
-        if(conta.pagas.includes(chave)) { conta.pagas = conta.pagas.filter(m => m !== chave); } 
-        else { conta.pagas.push(chave); }
-        atualizarDashboard();
-        autoSalvar(); 
+    async function excluirPrestador(id) {
+        if(confirm('Excluir este prestador definitivamente?')) {
+            showLoader("Excluindo...");
+            const res = await enqueueWrite({ action: 'deletePrestador', id: id, empresa: currentUser.empresa });
+            if (res && res.status === 'success') {
+                db_prestadores = db_prestadores.filter(x => x.id !== id.toString());
+                renderizarTabelaPrestadores();
+                atualizarSelectPrestadores();
+                document.getElementById('tabelaControleMensal').style.display = 'none';
+                document.getElementById('painelRelatorio').style.display = 'none';
+                document.getElementById('boxDadosExtras').style.display = 'none';
+            }
+            hideLoader();
+        }
     }
 
-    function editarCampo(id, campo) {
-        let chave = chaveCompetencia();
-        let conta = appData.contas.find(c => c.id === id);
-        if (!conta.excecoes) conta.excecoes = {};
-        if (!conta.excecoes[chave]) conta.excecoes[chave] = {};
-        
-        let valorAtual = conta.excecoes[chave][campo] !== undefined ? conta.excecoes[chave][campo] : conta[campo];
+// --- VERIFICAÇÃO DE VENCIMENTOS ---
+    function verificarVencimentos() {
+        const painelAlertas = document.getElementById('painelAlertas');
+        const listaAlertas = document.getElementById('listaAlertas');
+        listaAlertas.innerHTML = '';
+        let temAlerta = false;
 
-        if (campo === 'desc') {
-            let novoDesc = prompt(`Editar descrição para ${meses[mesAtualSistema]}/${anoAtualSistema}:`, valorAtual);
-            if (novoDesc !== null && novoDesc.trim() !== "") { 
-                conta.excecoes[chave].desc = novoDesc.trim(); 
-                atualizarDashboard(); 
-                autoSalvar(); 
-            }
-        } else if (campo === 'valor') {
-            let novoValor = prompt(`Editar valor (R$) para ${meses[mesAtualSistema]}/${anoAtualSistema}:`, valorAtual);
-            if (novoValor !== null) {
-                novoValor = parseFloat(novoValor.replace(',', '.'));
-                if (!isNaN(novoValor)) { 
-                    conta.excecoes[chave].valor = novoValor; 
-                    atualizarDashboard(); 
-                    autoSalvar(); 
+        // Pega a data de hoje, zerando as horas para comparação justa
+        const hoje = new Date();
+        hoje.setHours(0,0,0,0);
+
+        db_prestadores.forEach(p => {
+            if (p.data_fim) {
+                // Converte a string "YYYY-MM-DD" para o formato de data nativo
+                const partes = p.data_fim.split('-');
+                if (partes.length === 3) {
+                    const dataFim = new Date(partes[0], partes[1] - 1, partes[2]);
+                    const diffTempo = dataFim - hoje;
+                    const diffDias = Math.ceil(diffTempo / (1000 * 60 * 60 * 24));
+                    const dataFormatada = p.data_fim.split('-').reverse().join('/');
+
+                    // Se faltam 60 dias ou menos (e não está vencido)
+                    if (diffDias <= 60 && diffDias >= 0) {
+                        temAlerta = true;
+                        listaAlertas.innerHTML += `
+                            <div class="alerta-item warning">
+                                <strong>Atenção:</strong> O contrato com <strong>${p.nome}</strong> vence em ${diffDias} dia(s) (${dataFormatada}).
+                            </div>
+                        `;
+                    } 
+                    // Se a data já passou (vencido)
+                    else if (diffDias < 0) {
+                        temAlerta = true;
+                        listaAlertas.innerHTML += `
+                            <div class="alerta-item danger">
+                                <strong>🚨 Vencido:</strong> O contrato com <strong>${p.nome}</strong> está VENCIDO desde ${dataFormatada}.
+                            </div>
+                        `;
+                    }
                 }
             }
-        }
+        });
+
+        // Mostra ou esconde o painel baseado na existência de alertas
+        painelAlertas.style.display = temAlerta ? 'block' : 'none';
     }
 
-    function atualizarDashboard() {
-        let rendaTotalMesAtual = capturarRendas();
-        let chave = chaveCompetencia();
-        const tbody = document.getElementById('tabela-contas');
+    function renderizarTabelaPrestadores() {
+        const tbody = document.getElementById('tbodyPrestadores');
         tbody.innerHTML = '';
-        
-        let totalDoMes = 0, totalPago = 0;
-        let contasExibicao = [];
-
-        appData.contas.forEach(c => {
-            let diffMeses = ((anoAtualSistema - c.anoBase) * 12) + (mesAtualSistema - c.mesBase);
-            let parcelaCalculada = c.parcelaAtual + diffMeses;
-
-            if(parcelaCalculada >= 1 && parcelaCalculada <= c.totalParcelas) {
-                let estaPaga = c.pagas && c.pagas.includes(chave);
-                let descAtual = (c.excecoes && c.excecoes[chave] && c.excecoes[chave].desc !== undefined) ? c.excecoes[chave].desc : c.desc;
-                let valorAtual = (c.excecoes && c.excecoes[chave] && c.excecoes[chave].valor !== undefined) ? c.excecoes[chave].valor : c.valor;
-
-                contasExibicao.push({ ...c, parcelaCalculada, estaPaga, descAtual, valorAtual });
-                totalDoMes += valorAtual;
-                if(estaPaga) totalPago += valorAtual;
-            }
-        });
-
-        let restanteAPagar = totalDoMes - totalPago;
-
-        document.getElementById('resumo-total').innerText = totalDoMes.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        document.getElementById('resumo-pago').innerText = totalPago.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        document.getElementById('resumo-restante').innerText = restanteAPagar.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-        contasExibicao.sort((a, b) => a.venc - b.venc).forEach(c => {
-            const hoje = new Date();
-            const indiceHoje = hoje.getFullYear() * 12 + hoje.getMonth();
-            const indiceView = anoAtualSistema * 12 + mesAtualSistema;
-            let status = 'pendente';
-            if (c.estaPaga) {
-                status = 'pago';
-            } else if (indiceView < indiceHoje || (indiceView === indiceHoje && c.venc < hoje.getDate())) {
-                status = 'vencido';
-            }
-            const iconePorStatus = { pago: '✓', pendente: '⏳', vencido: '⚠️' };
-            const textoPorStatus = { pago: 'Pago', pendente: 'Pendente', vencido: 'Vencido' };
-
-            let div = document.createElement('div');
-            div.className = 'conta-card' + (c.estaPaga ? ' paga' : '');
-            div.innerHTML = `
-                <div class="conta-icone ${status}">${iconePorStatus[status]}</div>
-                <div class="conta-info">
-                    <p class="conta-desc${c.estaPaga ? ' paga' : ''}" onclick="editarCampo(${c.id}, 'desc')">${escapeHtml(c.descAtual)} ✏️</p>
-                    <p class="conta-sub">Parcela ${c.parcelaCalculada}/${c.totalParcelas} • Dia ${String(c.venc).padStart(2, '0')}</p>
-                </div>
-                <div class="conta-valor-wrap">
-                    <p class="conta-valor${c.estaPaga ? ' paga' : ''}" onclick="editarCampo(${c.id}, 'valor')">R$ ${c.valorAtual.toFixed(2)} ✏️</p>
-                    <button class="btn-status conta-badge ${status}" onclick="togglePago(${c.id})">${textoPorStatus[status]}</button>
-                </div>
-                <div class="conta-acoes">
-                    <button class="conta-excluir" onclick="removerConta(${c.id})" title="Excluir conta" aria-label="Excluir conta">🗑️</button>
-                </div>
+        db_prestadores.forEach(p => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${p.nome}</strong></td>
+                    <td>R$ ${parseFloat(p.valor || 0).toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+                    <td>
+                        <button class="btn btn-primary" style="padding: 4px 8px; font-size: 12px;" onclick="editarPrestador('${p.id}')">Editar</button>
+                        <button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="excluirPrestador('${p.id}')">Excluir</button>
+                    </td>
+                </tr>
             `;
-            tbody.appendChild(div);
         });
-
-        if(contasExibicao.length === 0) tbody.innerHTML = `<p style="text-align:center; padding: 30px; color: #718096;">Nenhuma conta projetada.</p>`;
-
-        let saldoAtualNoBolso = rendaTotalMesAtual - totalPago;
-        let projecaoFinal = saldoAtualNoBolso - restanteAPagar; 
-        
-        document.getElementById('rodape-saldo-parcial').innerHTML = `
-            <div>🎯 <strong>Projeção para ${meses[mesAtualSistema]}:</strong> No bolso agora (<strong>${saldoAtualNoBolso.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong>) - Restante a pagar (<strong>${restanteAPagar.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</strong>) = ${projecaoFinal >= 0 ? "Sobra livre" : "Faltará"}: <span style="color: ${projecaoFinal >= 0 ? "var(--success)" : "var(--danger)"}; font-weight: 900;">${projecaoFinal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</span></div>
-        `;
-        
-        renderizarGrafico();
     }
 
-    function renderizarGrafico() {
-        let gastosPorMes = new Array(12).fill(0);
-        let rendasPorMes = new Array(12).fill(0);
+    function atualizarSelectPrestadores() {
+        const select = document.getElementById('selectPrestadorControl');
+        const atual = select.value;
+        select.innerHTML = '<option value="">-- Selecione um Prestador --</option>';
+        db_prestadores.forEach(p => { select.innerHTML += `<option value="${p.id}">${p.nome}</option>`; });
+        select.value = atual; // mantém selecionado se existir
+    }
 
-        for(let m = 0; m < 12; m++) {
-            if(appData.rendas[anoAtualSistema] && appData.rendas[anoAtualSistema][m]) {
-                let r = appData.rendas[anoAtualSistema][m];
-                rendasPorMes[m] = (r.minha || 0) + (r.esposa || 0) + (r.extraMeu || 0) + (r.extraEsposa || 0);
+    // --- CONTROLE MENSAL ---
+    async function carregarControleMensal() {
+        const prestadorId = document.getElementById('selectPrestadorControl').value;
+        const ano = document.getElementById('anoReferencia').value;
+        const novaChave = prestadorId ? `${prestadorId}-${ano}` : null;
+
+        // CORREÇÃO PRINCIPAL: antes de trocar de prestador/ano, se a tabela
+        // anterior tinha uma gravação automática pendente (o usuário editou
+        // um campo e ainda não passaram os 2s do debounce), força o envio
+        // AGORA. Sem isso, o timer antigo dispararia depois já lendo o
+        // prestador/ano novos da tela, e a edição feita no prestador anterior
+        // nunca chegava a ser salva no banco.
+        if (chaveAtual && chaveAtual !== novaChave && autoSaveTimers[chaveAtual]) {
+            clearTimeout(autoSaveTimers[chaveAtual]);
+            delete autoSaveTimers[chaveAtual];
+            showLoader("Salvando alterações pendentes...");
+            await salvarChaveNoBanco(chaveAtual, true);
+            hideLoader();
+        }
+
+        chaveAtual = novaChave;
+
+        const boxExtras = document.getElementById('boxDadosExtras');
+        const tabela = document.getElementById('tabelaControleMensal');
+        const painelRelatorio = document.getElementById('painelRelatorio');
+        const btnSalvar = document.getElementById('btnSalvarTabela');
+        const tbody = document.getElementById('bodyControle');
+
+        if (!prestadorId) {
+            boxExtras.style.display = 'none';
+            tabela.style.display = 'none';
+            painelRelatorio.style.display = 'none';
+            btnSalvar.style.display = 'none';
+            return;
+        }
+
+        const prestador = db_prestadores.find(p => p.id === prestadorId);
+        
+        // Popula Extras
+        document.getElementById('extCnpj').value = prestador.cnpj || "";
+        document.getElementById('extProtocolo').value = prestador.protocolo || "";
+        document.getElementById('extValorCont').value = prestador.valor_contrato || "";
+        document.getElementById('extDataIni').value = prestador.data_inicio || "";
+        document.getElementById('extDataFim').value = prestador.data_fim || "";
+        boxExtras.style.display = 'block';
+
+        const chaveControle = novaChave;
+        
+        if (!db_controles[chaveControle]) {
+            db_controles[chaveControle] = meses.map((mes) => ({
+                mes: mes, valor: prestador.valor, solicitacaoData: '', despesaNum: '', empenhoTexto: '', sefazData: '', pagamentoData: ''
+            }));
+        }
+
+        const dadosAno = db_controles[chaveControle];
+        tabela.style.display = 'table';
+        painelRelatorio.style.display = 'block';
+        btnSalvar.style.display = 'inline-flex';
+        btnSalvar.style.backgroundColor = 'var(--accent-blue)';
+        btnSalvar.innerText = "☁️ Salvar Alterações no Banco";
+        dadosAlterados = false;
+        tbody.innerHTML = '';
+
+        dadosAno.forEach((linha, i) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${linha.mes}</strong></td>
+                    <td><input type="number" step="0.01" style="width:100%" value="${linha.valor}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'valor', this.value)"></td>
+                    <td><input type="date" style="width:100%; border-color: ${linha.solicitacaoData ? 'var(--success-border)':'var(--border-color)'}; background: ${linha.solicitacaoData ? 'var(--success-bg)':'white'};" value="${linha.solicitacaoData}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'solicitacaoData', this.value); this.style.backgroundColor=this.value?'var(--success-bg)':'white';"></td>
+                    <td><input type="number" style="width:100%" value="${linha.despesaNum}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'despesaNum', this.value)"></td>
+                    <td><input type="text" style="width:100%" value="${linha.empenhoTexto}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'empenhoTexto', this.value)"></td>
+                    <td><input type="date" style="width:100%" value="${linha.sefazData}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'sefazData', this.value)"></td>
+                    <td><input type="date" style="width:100%" value="${linha.pagamentoData}" onchange="registrarAlteracao('${chaveControle}', ${i}, 'pagamentoData', this.value)"></td>
+                </tr>
+            `;
+        });
+        
+        atualizarTotais(dadosAno);
+    }
+
+    // Chamada a cada "onchange" de um campo da tabela mensal. Agenda um
+    // auto-save PARA A CHAVE (prestador-ano) que foi de fato editada — nunca
+    // para "o que estiver selecionado na tela quando o timer disparar".
+    function registrarAlteracao(chave, index, campo, valor) {
+        db_controles[chave][index][campo] = valor;
+
+        if (chave === chaveAtual) {
+            dadosAlterados = true;
+            const btn = document.getElementById('btnSalvarTabela');
+            btn.style.backgroundColor = '#d97706';
+            btn.innerText = "⏳ Aguardando pausa para salvar...";
+
+            if (campo === 'valor' || campo === 'pagamentoData') {
+                atualizarTotais(db_controles[chave]);
             }
         }
 
-        appData.contas.forEach(c => {
-            for(let m = 0; m < 12; m++) {
-                let chave = `${anoAtualSistema}-${m}`;
-                let diff = ((anoAtualSistema - c.anoBase) * 12) + (m - c.mesBase);
-                let parcelaNoMes = c.parcelaAtual + diff;
-                
-                if(parcelaNoMes >= 1 && parcelaNoMes <= c.totalParcelas) {
-                    let valorNesteMes = (c.excecoes && c.excecoes[chave] && c.excecoes[chave].valor !== undefined) ? c.excecoes[chave].valor : c.valor;
-                    gastosPorMes[m] += valorNesteMes;
-                }
+        if (autoSaveTimers[chave]) clearTimeout(autoSaveTimers[chave]);
+        // 2s de "pausa" para não disparar uma requisição a cada tecla; se o
+        // usuário trocar de prestador/ano antes disso, carregarControleMensal
+        // cuida de forçar o envio (ver acima).
+        autoSaveTimers[chave] = setTimeout(() => {
+            delete autoSaveTimers[chave];
+            salvarChaveNoBanco(chave, true);
+        }, 2000);
+    }
+
+    // Faz a gravação de fato. Sempre recebe a chave explicitamente (nunca lê
+    // o <select>/<input> na hora de montar o payload) e passa pela fila
+    // "writeChain"/enqueueWrite para nunca rodar em paralelo com outra
+    // gravação (o que estoura o Lock de 10s no Apps Script e falha).
+    async function salvarChaveNoBanco(chave, isAutoSave = false) {
+        const btn = document.getElementById('btnSalvarTabela');
+        const ehChaveVisivel = (chave === chaveAtual);
+
+        if (ehChaveVisivel) {
+            if (!isAutoSave) showLoader("Salvando tabela...");
+            else { btn.style.backgroundColor = '#1A5EB7'; btn.innerText = "🔄 Salvando..."; }
+        }
+
+        const dadosParaSalvar = db_controles[chave];
+        const res = await enqueueWrite({ action: 'saveControles', chave: chave, dadosAno: dadosParaSalvar });
+
+        if (res && res.status === 'success') {
+            if (ehChaveVisivel) {
+                dadosAlterados = false;
+                btn.style.backgroundColor = '#059669'; btn.innerText = "✅ Salvo com sucesso";
+                setTimeout(() => { if (!dadosAlterados) { btn.style.backgroundColor = 'var(--accent-blue)'; btn.innerText = "☁️ Sincronizado"; } }, 3000);
             }
-        });
-        
-        let sobraPorMes = gastosPorMes.map((gasto, index) => rendasPorMes[index] - gasto);
-
-        const ctx = document.getElementById('graficoSobra').getContext('2d');
-        if (meuGrafico) meuGrafico.destroy(); 
-        
-        let gradientFill = ctx.createLinearGradient(0, 0, 0, 300);
-        gradientFill.addColorStop(0, 'rgba(0, 180, 216, 0.3)'); 
-        gradientFill.addColorStop(1, 'rgba(0, 180, 216, 0.0)');
-
-        meuGrafico = new Chart(ctx, {
-            type: 'line', 
-            data: { 
-                labels: mesesCurtos, 
-                datasets: [{ 
-                    label: 'Sobra Líquida (R$)', 
-                    data: sobraPorMes, 
-                    backgroundColor: gradientFill, 
-                    borderColor: '#00b4d8', 
-                    borderWidth: 3, 
-                    fill: true, 
-                    tension: 0.35, 
-                    pointBackgroundColor: '#2ec4b6', 
-                    pointRadius: 4, 
-                    pointHoverRadius: 6 
-                }] 
-            },
-            options: { 
-                responsive: true, 
-                maintainAspectRatio: false, 
-                plugins: { legend: { display: false } }, 
-                scales: { 
-                    y: { grid: { color: 'rgba(0,0,0,0.03)' }, beginAtZero: true }, 
-                    x: { grid: { display: false } } 
-                } 
-            }
-        });
-    }
-
-    // --- FUNÇÕES DE ASSINATURA ---
-    function abrirPlanos() {
-        document.getElementById('planos-overlay').style.display = 'flex';
-    }
-
-    function fecharPlanos() {
-        document.getElementById('planos-overlay').style.display = 'none';
-    }
-
-    function iniciarAssinatura(planoEscolhido) {
-        // Verifica se a ponte "AndroidApp" existe (ou seja, se está dentro do seu app)
-        if (typeof AndroidApp !== "undefined") {
-            // Chama a função Java passando o nome do plano
-            AndroidApp.abrirTelaDePagamento(planoEscolhido);
         } else {
-            alert("Atenção: A compra de assinaturas deve ser feita através do nosso Aplicativo Oficial no Android.");
+            // Antes, uma falha aqui (ex.: timeout do Lock do Apps Script por
+            // duas gravações simultâneas) simplesmente pintava o botão de
+            // vermelho e a alteração ficava perdida se o usuário não
+            // percebesse. Agora reagenda uma nova tentativa automaticamente.
+            if (ehChaveVisivel) { btn.style.backgroundColor = '#dc2626'; btn.innerText = "❌ Erro ao salvar, tentando novamente..."; }
+            autoSaveTimers[chave] = setTimeout(() => {
+                delete autoSaveTimers[chave];
+                salvarChaveNoBanco(chave, true);
+            }, 5000);
         }
+        if (ehChaveVisivel && !isAutoSave) hideLoader();
+        return res;
+    }
+
+    // Botão manual "☁️ Salvar Alterações no Banco"
+    async function salvarTabelaNoBanco(isAutoSave = false) {
+        if (!chaveAtual) return;
+        if (autoSaveTimers[chaveAtual]) { clearTimeout(autoSaveTimers[chaveAtual]); delete autoSaveTimers[chaveAtual]; }
+        await salvarChaveNoBanco(chaveAtual, isAutoSave);
+    }
+
+    function atualizarTotais(dadosAno) {
+        let totalPago = 0, totalDevido = 0;
+        dadosAno.forEach(linha => {
+            let valor = parseFloat(linha.valor) || 0;
+            if (linha.pagamentoData) totalPago += valor; else totalDevido += valor;
+        });
+        const f = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        document.getElementById('totalPagoTexto').innerText = f(totalPago);
+        document.getElementById('totalDevidoTexto').innerText = f(totalDevido);
+    }
+
+    // --- RELATÓRIOS EXCEL ---
+    function exportarExcelIndividual() {
+        const prestadorSelect = document.getElementById('selectPrestadorControl');
+        const pId = prestadorSelect.value;
+        const nomePrestador = prestadorSelect.options[prestadorSelect.selectedIndex].text;
+        const pData = db_prestadores.find(x => x.id === pId);
+        const ano = document.getElementById('anoReferencia').value;
+        const chave = `${pId}-${ano}`;
+        
+        gerarWbUnico([pData], ano, `Controle_${nomePrestador}_${ano}.xlsx`);
+    }
+
+    // Modal Múltiplos Export
+    function abrirModalExportAll() {
+        if(db_prestadores.length === 0) { alert("Nenhum prestador cadastrado."); return; }
+        
+        const lista = document.getElementById('listaPrestadoresExport');
+        lista.innerHTML = '';
+        db_prestadores.forEach(p => {
+            lista.innerHTML += `
+                <label>
+                    <input type="checkbox" class="chk-export" value="${p.id}" checked>
+                    ${p.nome}
+                </label>
+            `;
+        });
+        document.getElementById('modalExport').style.display = 'flex';
+    }
+
+    function fecharModalExport() {
+        document.getElementById('modalExport').style.display = 'none';
+    }
+
+    function marcarTodosExport(status) {
+        document.querySelectorAll('.chk-export').forEach(chk => chk.checked = status);
+    }
+
+    function gerarExcelGeral() {
+        const checkboxes = document.querySelectorAll('.chk-export:checked');
+        const ids = Array.from(checkboxes).map(c => c.value);
+        if(ids.length === 0) { alert("Selecione pelo menos um prestador."); return; }
+        
+        const prestadoresParaExportar = db_prestadores.filter(p => ids.includes(p.id));
+        const ano = document.getElementById('anoReferencia').value || new Date().getFullYear();
+        
+        gerarWbUnico(prestadoresParaExportar, ano, `Relatorio_Geral_Empenhos_${ano}.xlsx`);
+        fecharModalExport();
+    }
+
+    // Gerador de Excel unificado (usado por individual e geral)
+    function gerarWbUnico(prestadoresArray, ano, nomeArquivo) {
+        let dadosPlanilha = [];
+
+        prestadoresArray.forEach(p => {
+            const chave = `${p.id}-${ano}`;
+            const controlesData = db_controles[chave] || [];
+            
+            controlesData.forEach(linha => {
+                dadosPlanilha.push({
+                    "Prestador": p.nome,
+                    "CNPJ": p.cnpj || "-",
+                    "Protocolo": p.protocolo || "-",
+                    "Valor Contrato": parseFloat(p.valor_contrato || 0),
+                    "Data Fim Contrato": p.data_fim ? p.data_fim.split('-').reverse().join('/') : "-",
+                    "Mês": linha.mes,
+                    "Valor Previsto (R$)": parseFloat(linha.valor || 0),
+                    "Data Solicitação": linha.solicitacaoData ? linha.solicitacaoData.split('-').reverse().join('/') : '',
+                    "Número Despesa": linha.despesaNum, 
+                    "Empenho": linha.empenhoTexto,
+                    "Enviado SEFAZ": linha.sefazData ? linha.sefazData.split('-').reverse().join('/') : '',
+                    "Data Pagamento": linha.pagamentoData ? linha.pagamentoData.split('-').reverse().join('/') : '',
+                    "Situação": linha.pagamentoData ? "PAGO" : "DEVIDO"
+                });
+            });
+        });
+
+        if(dadosPlanilha.length === 0) {
+            alert("Nenhum dado encontrado para gerar a planilha.");
+            return;
+        }
+
+        const ws = XLSX.utils.json_to_sheet(dadosPlanilha);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Controles");
+        XLSX.writeFile(wb, nomeArquivo);
+    }
+
+    // --- RELATÓRIO PDF (Mantido intacto visualmente) ---
+    function exportarPDFHtml() {
+        const prestadorSelect = document.getElementById('selectPrestadorControl');
+        const pId = prestadorSelect.value;
+        const prestadorObj = db_prestadores.find(x => x.id === pId);
+        const nomePrestador = prestadorSelect.options[prestadorSelect.selectedIndex].text;
+        const ano = document.getElementById('anoReferencia').value;
+        const chave = `${pId}-${ano}`;
+        const dadosAno = db_controles[chave] || [];
+
+        let totalPago = 0, totalDevido = 0;
+        let linhasTable = '';
+
+        dadosAno.forEach(linha => {
+            let v = parseFloat(linha.valor) || 0;
+            let pago = !!linha.pagamentoData;
+            if (pago) totalPago += v; else totalDevido += v;
+
+            linhasTable += `
+                <tr style="border-bottom: 1px solid #cbd5e1;">
+                    <td style="padding: 10px; font-weight: bold;">${linha.mes}</td>
+                    <td style="padding: 10px;">R$ ${v.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</td>
+                    <td style="padding: 10px;">${linha.solicitacaoData ? linha.solicitacaoData.split('-').reverse().join('/') : '-'}</td>
+                    <td style="padding: 10px;">${linha.despesaNum || '-'}</td>
+                    <td style="padding: 10px;">${linha.empenhoTexto || '-'}</td>
+                    <td style="padding: 10px;">${linha.pagamentoData ? linha.pagamentoData.split('-').reverse().join('/') : '-'}</td>
+                    <td style="padding: 10px; font-weight: bold; color: ${pago ? '#065f46' : '#991b1b'};">
+                        ${pago ? 'PAGO' : 'DEVIDO'}
+                    </td>
+                </tr>
+            `;
+        });
+
+        const pdfArea = document.getElementById('pdfArea');
+        pdfArea.innerHTML = `
+            <div id="pdfContent" style="padding: 40px; font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; background: white; width: 1000px;">
+                <div style="border-bottom: 4px solid #05316e; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between;">
+                    <div>
+                        <h1 style="color: #05316e; margin: 0; font-size: 26px; text-transform: uppercase; font-weight: 800;">Relatório de Empenhos</h1>
+                        <div style="font-size: 16px; color: #475569; margin-top: 8px;">Prestador: <strong>${nomePrestador}</strong> | CNPJ: ${prestadorObj.cnpj || '-'}</div>
+                    </div>
+                    <div style="text-align: right; font-size: 14px; color: #64748b;">
+                        <div>Exercício: <strong>${ano}</strong></div>
+                        <div>Emissão: ${new Date().toLocaleDateString('pt-BR')}</div>
+                    </div>
+                </div>
+
+                <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 30px;">
+                    <thead>
+                        <tr style="background-color: #05316e; color: white;">
+                            <th style="padding: 12px; text-align: left; border: 1px solid #05316e;">Mês</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #05316e;">Valor</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #05316e;">Solic. Empenho</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #05316e;">Despesa</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #05316e;">Empenho</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #05316e;">Data Pagto</th>
+                            <th style="padding: 12px; text-align: left; border: 1px solid #05316e;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>${linhasTable}</tbody>
+                </table>
+
+                <div style="display: flex; gap: 20px;">
+                    <div style="flex: 1; padding: 20px; background-color: #fee2e2; border-left: 6px solid #ef4444; border-radius: 4px;">
+                        <div style="font-size: 12px; color: #991b1b; font-weight: bold; text-transform: uppercase;">Saldo Devido (A Pagar)</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #991b1b; margin-top: 5px;">R$ ${totalDevido.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+                    </div>
+                    <div style="flex: 1; padding: 20px; background-color: #d1fae5; border-left: 6px solid #10b981; border-radius: 4px;">
+                        <div style="font-size: 12px; color: #065f46; font-weight: bold; text-transform: uppercase;">Total Liquidado / Pago</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #065f46; margin-top: 5px;">R$ ${totalPago.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        showLoader("Gerando PDF...");
+        setTimeout(() => {
+            const element = document.getElementById('pdfContent');
+            const opt = {
+                margin:       10,
+                filename:     `Relatorio_${nomePrestador.replace(/\s+/g, '_')}_${ano}.pdf`,
+                image:        { type: 'jpeg', quality: 1 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                pdfArea.innerHTML = '';
+                hideLoader();
+            });
+        }, 500);
     }
 </script>
+
 </body>
 </html>
